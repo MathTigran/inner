@@ -4,47 +4,55 @@
 
 # Inner
 
-**Личный дневник для iPhone, который помогает понять, как прошла неделя.**
+**A private iPhone journal to help you understand yourself better every week.**
 
-[Страница приложения](https://mathtigran.github.io/inner/) · [Запуск](#запуск) · [Для разработчиков](DEVELOPMENT.md) · [Обратная связь](https://github.com/MathTigran/inner/issues)
+[Explore Inner](https://mathtigran.github.io/inner/) · [Get started](#get-started) · [Developer guide](DEVELOPMENT.md) · [Feedback](https://github.com/MathTigran/inner/issues)
 
-iOS 17+ &nbsp; · &nbsp; SwiftUI &nbsp; · &nbsp; SwiftData &nbsp; · &nbsp; Русский и English
+iOS 17+ &nbsp; · &nbsp; SwiftUI &nbsp; · &nbsp; SwiftData &nbsp; · &nbsp; English and Russian
 
 </div>
 
 ---
 
-«Вчера было тяжело. Как вы сегодня? Стало ли немного легче?»
+> Yesterday’s check-in looked tough. How are you feeling today? Has anything eased?
 
-Inner подбирает вопрос по недавним записям и отметкам самочувствия. Можно ответить голосом, записать пару строк или закрыть подсказку. В конце недели дневник собирает наблюдения в письменный обзор.
+Inner draws on recent entries and check-ins to ask a question that fits your day. Record a voice note, write a few lines, or dismiss the prompt and start wherever you like. At the end of the week, bring your observations together in a written reflection.
 
 <p align="center">
-  <img src="Screenshots/Russian.png" width="23%" alt="Сегодня">
-  <img src="Screenshots/Journal.png" width="23%" alt="Дневник">
-  <img src="Screenshots/Insights.png" width="23%" alt="Обзор недели">
-  <img src="Screenshots/TodayDark.png" width="23%" alt="Тёмная тема">
+  <img src="Screenshots/Today.png" width="23%" alt="Today with voice recording and check-in scores">
+  <img src="Screenshots/Journal.png" width="23%" alt="Journal timeline">
+  <img src="Screenshots/Insights.png" width="23%" alt="Weekly averages and sleep chart">
+  <img src="Screenshots/TodayDark.png" width="23%" alt="Today in dark mode">
 </p>
 
-<p align="center"><sub>Снимки с iPhone 12 Simulator. В деморежиме используются вымышленные данные за 21 день.</sub></p>
+<p align="center"><sub>iPhone 12 Simulator · 21 days of fictional entries in demo mode</sub></p>
 
-## Как пользоваться
+## Why I built Inner
 
-| Раздел | Что можно сделать |
+My interest in mental health inspired me to build Inner. I wanted a place to reflect on my day and track how I feel over time. A mood score can tell me it was a hard day. A few words about what happened can help me understand why.
+
+— Tigran, creator of Inner
+
+## A week with Inner
+
+| Tab | What you can do |
 | --- | --- |
-| **Сегодня** | Оценить настроение, энергию, стресс и концентрацию. Указать сон и добавить короткое пояснение «Что произошло?». |
-| **Дневник** | Записать голос или текст, получить вопрос по ходу записи, найти важный день по дате, теме или настроению. |
-| **Обзор** | Сопоставить оценки и сон за 7, 30 или 90 дней, прочитать итоги недели и подтвердить наблюдения для «Моей инструкции». |
-| **Библиотека** | Сохранить статью или выпуск подкаста, открыть видео у автора и записать собственные выводы. |
+| **Today** | Rate your mood, energy, stress and focus. Log your sleep and add a little context under “What happened?” |
+| **Journal** | Write or record an entry, ask for a follow-up question and find past entries by date, topic or mood. |
+| **Insights** | Review 7, 30 or 90 days of check-ins. Generate a weekly report and decide which observations belong in My User Manual. |
+| **Library** | Save articles, podcasts and videos. Open an episode at its source and write down what you’d like to try. |
 
-### Один эксперимент на неделю
+### Try one small experiment
 
-Представьте, что после работы сложно переключиться на свои дела. Попробуйте неделю гулять десять минут перед ужином. Отмечайте прогулки и уровень энергии. Inner покажет средние оценки до и во время эксперимента вместе с числом наблюдений. Решение о том, стоит ли продолжать, остаётся за вами.
+Suppose you find it hard to switch off after work. For one week, try taking a ten-minute walk before dinner. Log each walk and check in on your energy. Inner shows your average scores before and during the experiment, along with the number of observations. You decide whether the walk is worth keeping in your routine.
 
-План выходных начинается с вопроса «Как вы хотите чувствовать себя в понедельник?». При составлении плана учитываются увлечения и способы отдыха, которые вы сами указали в профиле.
+The weekend planner starts with a question. *How would you like to feel on Monday?* Your hobbies and favorite ways to unwind help shape the suggestions.
 
-## Запуск
+[Explore daily tips on attention, motivation and sleep](https://mathtigran.github.io/inner/#ideas)
 
-Для этой версии нужны Mac и Xcode. На iPhone 12 и новее с iOS 17+ можно установить сборку через Xcode. Для первого знакомства достаточно симулятора.
+## Get started
+
+This early version requires a Mac with Xcode. You can try it in an iPhone simulator or install it on an iPhone running iOS 17 or later.
 
 ```bash
 git clone https://github.com/MathTigran/inner.git
@@ -52,23 +60,23 @@ cd inner
 open Inner.xcodeproj
 ```
 
-1. Выберите схему **Inner** и один симулятор iPhone. У каждого симулятора своя локальная база.
-2. Нажмите **⌘R**. Для установки на свой iPhone выберите команду разработчика в **Signing & Capabilities** и задайте уникальный Bundle Identifier.
-3. Нажмите **Посмотреть демо** или пройдите настройку личного дневника.
+1. Select the **Inner** scheme and an iPhone simulator. Each simulator has its own local database.
+2. Press **⌘R**. For a physical iPhone, first select your team in **Signing & Capabilities** and set a unique bundle identifier.
+3. Choose **Explore demo** for sample data or **Get started** to set up your private journal.
 
-Готовый проект включён в репозиторий. Приложение запускается без API-ключа, сервера и сторонних iOS-библиотек.
+The Xcode project is included. The app runs offline without an API key, server or third-party iOS packages.
 
-## Приватность
+## Privacy
 
-- Дневник, профиль и аудио по умолчанию хранятся на устройстве. Доступ можно защитить Face ID или кодом.
-- Вопросы в редакторе работают по локальным правилам. Демонстрационный разбор текста помечен в интерфейсе.
-- Облачный ИИ подключается отдельно. При явном запросе выбранный текст проходит через ваш HTTPS-сервер в OpenAI. Ключ OpenAI хранится на сервере.
-- В настройках есть экспорт в JSON и Markdown, а также удаление данных. Аудиофайлы в экспорт не входят.
+- Your journal, profile and recordings stay on your device by default. You can lock Inner with Face ID or your device passcode.
+- Journal prompts use on-device rules. The app labels demo reflections so you can tell how they were generated.
+- Cloud AI is optional. When you enable it and request a reflection, the selected text goes through your HTTPS proxy to OpenAI. The OpenAI key stays on your server.
+- Settings lets you export structured data as JSON, export your journal as Markdown or delete your data. Audio files are excluded from exports.
 
-## Состояние проекта
+## Project status
 
-Ранняя версия. Голосовые записи можно сохранить и прослушать. Автоматическая расшифровка отложена. Выпуски подкастов и видео открываются у авторов. Для внешних ссылок и облачных функций нужен интернет.
+Voice recording and playback are available. Automatic transcription is planned for a later version. External episodes and cloud features require internet access.
 
-Код приложения находится в [Inner](Inner), необязательный FastAPI-сервер — в [Backend](Backend), сайт — в [docs](docs). Инструкции по тестированию, устройству проекта и настройке сервера собраны в [руководстве разработчика](DEVELOPMENT.md).
+Browse the [iOS app](Inner), [optional FastAPI backend](Backend) and [website](docs). The [developer guide](DEVELOPMENT.md) covers architecture, tests, known limitations and server setup.
 
-[Сообщить об ошибке или предложить идею](https://github.com/MathTigran/inner/issues). Пожалуйста, используйте в публичных отчётах только вымышленные примеры записей.
+[Report an issue or suggest an idea](https://github.com/MathTigran/inner/issues). Please use fictional journal entries in public reports.
