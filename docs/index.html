@@ -1,75 +1,114 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f2">
-  <title>Inner — личный дневник для iPhone</title>
-  <meta name="description" content="Замечайте, что даёт вам силы, ведите дневник голосом или текстом и выбирайте один небольшой эксперимент на неделю.">
+  <title>Inner — A private journal for iPhone</title>
+  <meta name="description" content="Write or record your thoughts, notice what gives you energy and choose one small experiment for the week ahead.">
   <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
-  <script src="page.js" defer></script>
+  <script src="page.js?lang=en" defer></script>
 </head>
 <body id="top">
   <header class="wrap">
     <a class="brand" href="#top"><img src="assets/icon.png" width="40" height="40" alt="">Inner</a>
-    <nav aria-label="Разделы">
-      <a href="#tour">Возможности</a>
-      <a href="#privacy">Приватность</a>
+    <nav aria-label="Main navigation">
+      <a href="#tour">Features</a>
+      <a href="#ideas">Daily tips</a>
+      <a href="#privacy">Privacy</a>
     </nav>
-    <a class="outline" href="#start">Как установить <span aria-hidden="true">↗</span></a>
+    <a class="outline" href="#start">How to install <span aria-hidden="true">↗</span></a>
   </header>
   <main>
     <section class="hero wrap">
       <div class="intro">
-        <p class="eyebrow">Личный дневник для iPhone</p>
-        <h1>Как прошёл<br><em>ваш день?</em></h1>
-        <p class="lead">Запишите пару мыслей голосом или текстом. Inner поможет заметить, что даёт вам силы, и выбрать, что попробовать на следующей неделе.</p>
-        <a class="primary" href="#question">Выбрать вопрос для себя <span aria-hidden="true">↓</span></a>
-        <p class="caption">iOS 17+ &nbsp; · &nbsp; Без регистрации &nbsp; · &nbsp; Работает офлайн</p>
+        <p class="eyebrow">A private journal for iPhone</p>
+        <h1>How was<br><em>your day?</em></h1>
+        <p class="lead">Write a few lines or record a voice note. Inner helps you notice what gives you energy and choose one small change to try next week.</p>
+        <a class="primary" href="#question">Try a reflection prompt <span aria-hidden="true">↓</span></a>
+        <p class="caption">iOS 17+ &nbsp; · &nbsp; No account needed &nbsp; · &nbsp; Works offline</p>
       </div>
       <div class="scene">
         <div class="petals" aria-hidden="true"></div>
-        <img class="phone" src="assets/Russian.webp" alt="Вкладка «Сегодня» с кнопкой голосовой записи и оценками настроения, энергии, стресса и концентрации" width="660" height="1428">
+        <img class="phone" src="assets/Today.webp" alt="Today screen with a voice recording button and ratings for mood, energy, stress and focus" width="660" height="1428">
       </div>
     </section>
     <section id="question">
       <div class="wrap">
-        <p class="eyebrow">Попробуйте прямо здесь</p>
-        <h2>Как вы сейчас?</h2>
-        <div class="choices" role="group" aria-label="Выберите своё состояние">
-          <button aria-pressed="true">Мало сил</button><button aria-pressed="false">Трудно отвлечься от работы</button><button aria-pressed="false">Хороший день</button>
+        <p class="eyebrow">Try a check-in</p>
+        <h2>How are you feeling?</h2>
+        <div class="choices" role="group" aria-label="Choose how you feel">
+          <button aria-pressed="true">Low on energy</button><button aria-pressed="false">Still thinking about work</button><button aria-pressed="false">Having a good day</button>
         </div>
-        <blockquote aria-live="polite">Что могло бы немного облегчить остаток дня?</blockquote>
-        <p class="caption">Ответьте мысленно или запишите для себя. Страница не сохраняет ваш выбор.</p>
+        <blockquote aria-live="polite">What would make the rest of today a little easier?</blockquote>
+        <p class="caption">Take a moment to think it over or jot it down. This page doesn’t save your choice.</p>
       </div>
     </section>
     <section class="wrap tour" id="tour">
       <div>
-        <p class="eyebrow">Внутри Inner</p>
-        <h2>От одной записи<br>к своей инструкции</h2>
+        <p class="eyebrow">Inside Inner</p>
+        <h2>From one entry<br>to your own guide</h2>
         <div class="steps">
-          <details open name="tour"><summary>Замечайте детали дня</summary><p>Как вы спали? На что ушли силы? Добавьте к оценкам пару слов о том, что случилось. Найти этот день позже помогут календарь, темы и поиск.</p></details>
-          <details name="tour"><summary>Возвращайтесь к важному</summary><p>Если вчера было тяжело, Inner может спросить, стало ли сегодня легче. Можно выбрать другой вопрос или просто писать. Вы решаете, какие наблюдения сохранить в «Моей инструкции».</p></details>
-          <details name="tour"><summary>Смотрите на неделю целиком</summary><p>Сопоставьте записи с графиком сна и оценками энергии. Выберите один эксперимент, например короткую прогулку после работы, и через неделю решите, стоит ли продолжать.</p></details>
+          <details open name="tour"><summary>Capture the details</summary><p>How did you sleep? Where did your energy go? Add a few words to your check-in while the day is fresh. Find it again by date, topic or keyword.</p></details>
+          <details name="tour"><summary>Come back to what matters</summary><p>If yesterday was hard, Inner might ask whether things feel any easier today. Pick another question or write freely. You decide which observations belong in My User Manual.</p></details>
+          <details name="tour"><summary>See the whole week</summary><p>Look back at your entries alongside your sleep and energy levels. Try one small experiment, like a short walk after work. A week later, decide whether to keep it.</p></details>
         </div>
       </div>
-      <div class="preview"><img class="phone" id="screen" src="assets/Journal.webp" width="660" height="1428" loading="lazy" alt="Дневник с демонстрационными записями"></div>
+      <div class="preview"><img class="phone" id="screen" src="assets/Journal.webp" width="660" height="1428" loading="lazy" alt="Journal timeline with sample entries"></div>
+    </section>
+    <section class="wrap ideas" id="ideas" aria-labelledby="ideas-title">
+      <p class="eyebrow">Daily tips</p>
+      <h2 id="ideas-title">Small experiments for your day</h2>
+      <div class="practices">
+        <article>
+          <p class="topic">Attention</p>
+          <h3>Give one task ten minutes</h3>
+          <p>Switching between tasks takes time, even when you know what’s coming next.</p>
+          <p>Pick one small task. Silence notifications and close unrelated tabs for ten minutes.</p>
+          <p class="prompt">What made it easier to stay with the task?</p>
+          <a href="https://www.apa.org/topics/research/multitasking">APA · Task switching ↗</a>
+        </article>
+        <article>
+          <p class="topic">Dopamine &amp; motivation</p>
+          <h3>Notice the cue</h3>
+          <p>Dopamine helps the brain learn which cues predict a reward. Think of a buzz that might mean a message from a friend.</p>
+          <p>Next time you reach for your phone, pause before unlocking it.</p>
+          <p class="prompt">What caught your attention, and what were you hoping to find?</p>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6358212/">Berke · What does dopamine mean? ↗</a>
+        </article>
+        <article>
+          <p class="topic">Melatonin &amp; sleep</p>
+          <h3>Turn down the lights</h3>
+          <p>Melatonin is a hormone that usually rises in the evening. Bright light late at night can interfere with its release.</p>
+          <p>In the hour before bed, dim the lights and trade a bright screen for a quiet activity like reading a paper book.</p>
+          <p class="prompt">How sleepy did you feel at bedtime?</p>
+          <div class="sources">
+            <a href="https://www.nhlbi.nih.gov/health/sleep/sleep-wake-cycle">NIH · Melatonin ↗</a>
+            <a href="https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits">Sleep habits ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="founder wrap" aria-labelledby="founder-title">
+      <h2 class="eyebrow" id="founder-title">Why I built Inner</h2>
+      <blockquote>“My interest in mental health inspired me to build Inner. I wanted a place to reflect on my day and track how I feel over time. A mood score can tell me it was a hard day. A few words about what happened can help me understand why.”</blockquote>
+      <p>Tigran, creator of Inner</p>
     </section>
     <section id="privacy" class="wrap">
-      <p class="eyebrow">Приватность</p>
-      <h2>Вы решаете, чем делиться</h2>
+      <p class="eyebrow">Privacy</p>
+      <h2>You choose what to share</h2>
       <div class="columns">
-        <p>По умолчанию записи и аудио хранятся на iPhone. Дневник можно закрыть с помощью Face ID или кода устройства, выгрузить в Markdown и удалить вместе с остальными данными.</p>
-        <p>Вопросы в дневнике работают локально. Облачный разбор текста требует отдельной настройки и согласия. По вашему запросу выбранный текст отправляется через настроенный сервер в OpenAI.</p>
+        <p>Your entries and recordings stay on your iPhone by default. You can lock your journal with Face ID or your passcode, export it as Markdown or delete all your data.</p>
+        <p>Journal prompts work on your device. Cloud AI is optional. If you set it up and request a reflection, the text you select goes to OpenAI through your configured server.</p>
       </div>
     </section>
     <section id="start" class="wrap">
-      <h2>Попробуйте Inner</h2>
-      <p>Сейчас доступна ранняя версия для сборки на Mac. Откройте Inner.xcodeproj в Xcode, выберите iPhone или симулятор и нажмите ⌘R. На первом экране можно посмотреть демо за 21 день.</p>
-      <a class="primary" href="https://github.com/MathTigran/inner#запуск">Открыть инструкцию на GitHub <span aria-hidden="true">↗</span></a>
+      <h2>Try Inner</h2>
+      <p>This early version requires a Mac with Xcode. Open Inner.xcodeproj, choose an iPhone or simulator and press ⌘R. Select Explore demo on the welcome screen to browse 21 days of sample entries.</p>
+      <a class="primary" href="https://github.com/MathTigran/inner/blob/main/DEVELOPMENT.md#run">View setup instructions <span aria-hidden="true">↗</span></a>
     </section>
   </main>
-  <footer class="wrap"><a class="brand" href="#top">Inner</a><a href="https://github.com/MathTigran/inner/issues">Оставить отзыв на GitHub ↗</a></footer>
+  <footer class="wrap"><a class="brand" href="#top">Inner</a><a href="https://github.com/MathTigran/inner/issues">Share feedback on GitHub ↗</a></footer>
 </body>
 </html>

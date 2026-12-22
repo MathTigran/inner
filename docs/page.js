@@ -6,9 +6,9 @@ for (let angle = 0; angle < 360; angle += 45) {
 }
 
 const questions = [
-  'Что могло бы немного облегчить остаток дня?',
-  'О чём из рабочего дня вы всё ещё думаете?',
-  'Какой момент сегодняшнего дня вам хочется запомнить?'
+  'What would make the rest of today a little easier?',
+  'What part of work is still on your mind?',
+  'Which moment from today would you like to remember?'
 ]
 const choices = document.querySelectorAll('.choices button')
 choices.forEach((choice, index) => {
@@ -19,9 +19,9 @@ choices.forEach((choice, index) => {
 })
 
 const screens = [
-  ['Journal', 'Дневник с демонстрационными записями'],
-  ['TodayDark', 'Экран дня в тёмной теме'],
-  ['Insights', 'Обзор оценок и график сна за неделю']
+  ['Journal', 'Journal timeline with sample entries'],
+  ['TodayDark', 'Today screen in dark mode'],
+  ['Insights', 'Weekly check-in averages and sleep chart']
 ]
 const screen = document.querySelector('#screen')
 document.querySelectorAll('details').forEach((section, index) => {

@@ -48,6 +48,20 @@ summary::-webkit-details-marker {display:none}
 summary::after {content:"+"}
 [open] summary::after {content:"−"}
 details p,.columns p {color:var(--muted)}
+.ideas {border-top:1px solid #ccd7cc;padding:65px 0 90px}
+.practices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:36px;margin-top:45px}
+.practices article {display:flex;flex-direction:column;align-items:flex-start}
+.practices h3 {font:400 32px/1.1 Georgia,serif;letter-spacing:-.03em;margin:4px 0 18px}
+.practices p {margin:0 0 16px;color:var(--muted)}
+.practices .topic {font-size:15px;color:var(--pine);font-weight:600}
+.practices .prompt {font-weight:500;color:var(--ink);border-left:3px solid #accab3;padding-left:15px;margin-bottom:24px}
+.practices a {font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--pine)}
+.practices article>a,.sources {margin-top:auto}
+.sources {display:flex;gap:14px;flex-wrap:wrap}
+.founder {text-align:center;background:var(--sage);border-radius:36px;padding:clamp(40px,6vw,80px) 6%;margin-bottom:70px}
+.founder h2 {font-family:inherit;line-height:1.5}
+.founder blockquote {max-width:860px;font-size:clamp(25px,2.6vw,38px);line-height:1.28;letter-spacing:-.025em}
+.founder p {margin:24px 0 0;color:var(--muted);font-size:16px}
 #privacy {padding:65px 0 90px;border-top:1px solid #ccd7cc}
 .columns {align-items:start;margin-top:20px;font-size:19px}
 #start {text-align:center;padding:78px 6%;background:#f5e5d7;border-radius:36px}
