@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f2">
+  <title>Inner — личный дневник для iPhone</title>
+  <meta name="description" content="Замечайте, что даёт вам силы, ведите дневник голосом или текстом и выбирайте один небольшой эксперимент на неделю.">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+</head>
+<body id="top">
+  <header class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" width="40" height="40" alt="">Inner</a>
+    <nav aria-label="Разделы">
+      <a href="#tour">Возможности</a>
+      <a href="#privacy">Приватность</a>
+    </nav>
+    <a class="outline" href="#start">Как установить <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="intro">
+        <p class="eyebrow">Личный дневник для iPhone</p>
+        <h1>Как прошёл<br><em>ваш день?</em></h1>
+        <p class="lead">Запишите пару мыслей голосом или текстом. Inner поможет заметить, что даёт вам силы, и выбрать, что попробовать на следующей неделе.</p>
+        <a class="primary" href="#question">Выбрать вопрос для себя <span aria-hidden="true">↓</span></a>
+        <p class="caption">iOS 17+ &nbsp; · &nbsp; Без регистрации &nbsp; · &nbsp; Работает офлайн</p>
+      </div>
+      <div class="scene">
+        <div class="petals" aria-hidden="true"></div>
+        <img class="phone" src="assets/Russian.webp" alt="Вкладка «Сегодня» с кнопкой голосовой записи и оценками настроения, энергии, стресса и концентрации" width="660" height="1428">
+      </div>
+    </section>
+    <section id="question">
+      <div class="wrap">
+        <p class="eyebrow">Попробуйте прямо здесь</p>
+        <h2>Как вы сейчас?</h2>
+        <div class="choices" role="group" aria-label="Выберите своё состояние">
+          <button aria-pressed="true">Мало сил</button><button aria-pressed="false">Трудно отвлечься от работы</button><button aria-pressed="false">Хороший день</button>
+        </div>
+        <blockquote aria-live="polite">Что могло бы немного облегчить остаток дня?</blockquote>
+        <p class="caption">Ответьте мысленно или запишите для себя. Страница не сохраняет ваш выбор.</p>
+      </div>
+    </section>
+    <section class="wrap tour" id="tour">
+      <div>
+        <p class="eyebrow">Внутри Inner</p>
+        <h2>От одной записи<br>к своей инструкции</h2>
+        <div class="steps">
+          <details open name="tour"><summary>Замечайте детали дня</summary><p>Как вы спали? На что ушли силы? Добавьте к оценкам пару слов о том, что случилось. Найти этот день позже помогут календарь, темы и поиск.</p></details>
+          <details name="tour"><summary>Возвращайтесь к важному</summary><p>Если вчера было тяжело, Inner может спросить, стало ли сегодня легче. Можно выбрать другой вопрос или просто писать. Вы решаете, какие наблюдения сохранить в «Моей инструкции».</p></details>
+          <details name="tour"><summary>Смотрите на неделю целиком</summary><p>Сопоставьте записи с графиком сна и оценками энергии. Выберите один эксперимент, например короткую прогулку после работы, и через неделю решите, стоит ли продолжать.</p></details>
+        </div>
+      </div>
+      <div class="preview"><img class="phone" id="screen" src="assets/Journal.webp" width="660" height="1428" loading="lazy" alt="Дневник с демонстрационными записями"></div>
+    </section>
+    <section id="privacy" class="wrap">
+      <p class="eyebrow">Приватность</p>
+      <h2>Вы решаете, чем делиться</h2>
+      <div class="columns">
+        <p>По умолчанию записи и аудио хранятся на iPhone. Дневник можно закрыть с помощью Face ID или кода устройства, выгрузить в Markdown и удалить вместе с остальными данными.</p>
+        <p>Вопросы в дневнике работают локально. Облачный разбор текста требует отдельной настройки и согласия. По вашему запросу выбранный текст отправляется через настроенный сервер в OpenAI.</p>
+      </div>
+    </section>
+    <section id="start" class="wrap">
+      <h2>Попробуйте Inner</h2>
+      <p>Сейчас доступна ранняя версия для сборки на Mac. Откройте Inner.xcodeproj в Xcode, выберите iPhone или симулятор и нажмите ⌘R. На первом экране можно посмотреть демо за 21 день.</p>
+      <a class="primary" href="https://github.com/MathTigran/inner#запуск">Открыть инструкцию на GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#top">Inner</a><a href="https://github.com/MathTigran/inner/issues">Оставить отзыв на GitHub ↗</a></footer>
+</body>
+</html>

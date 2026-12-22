@@ -1,0 +1,17 @@
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.env
+.venv/
+__pycache__/
+.DS_Store
+Screenshots/Podcast.png
+*.store*
+*.sqlite*
+*.m4a
+*.caf
+*.p8
+*.p12
+*.mobileprovision
+.env.*
+!.env.example
