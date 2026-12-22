@@ -4,9 +4,11 @@
 
 # Inner
 
-**A private iPhone journal to help you understand yourself better every week.**
+**A private journal and mood tracker for iPhone with voice notes and weekly reflections.**
 
-[Explore Inner](https://mathtigran.github.io/inner/) · [Get started](#get-started) · [Developer guide](DEVELOPMENT.md) · [Feedback](https://github.com/MathTigran/inner/issues)
+**[Visit the Inner website and try a journal prompt →](https://mathtigran.github.io/inner/)**
+
+[Get started](#get-started) · [Developer guide](DEVELOPMENT.md) · [Feedback](https://github.com/MathTigran/inner/issues)
 
 iOS 17+ &nbsp; · &nbsp; SwiftUI &nbsp; · &nbsp; SwiftData &nbsp; · &nbsp; English and Russian
 
