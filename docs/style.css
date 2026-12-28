@@ -86,3 +86,14 @@ footer {padding:44px 0}
   footer {font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.tour-link {display:inline-block;margin-top:18px;text-decoration:underline;text-underline-offset:4px;color:var(--pine)}
+#feedback {display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,84px);border-top:1px solid #ccd7cc;padding-block:70px}
+#feedback-form {display:grid;gap:12px;align-content:start}
+#feedback-form label {font-weight:550}
+#feedback-form [hidden] {display:none}
+#feedback-form textarea,#feedback-form select {width:100%;padding:12px;font:inherit;color:var(--ink);background:white;border:1px solid #87978b;border-radius:12px}
+#feedback-form textarea {resize:vertical}
+#feedback-form select {margin-bottom:8px}
+#feedback-form .primary {justify-self:start;margin:0}
+#feedback-status {margin:0}
+@media(max-width:780px){#feedback{grid-template-columns:1fr;padding-block:52px}}

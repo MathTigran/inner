@@ -97,48 +97,8 @@ enum Credential {
     return String(decoding: data, as: UTF8.self)
   }
 }
-final class NoRedirect: NSObject, URLSessionTaskDelegate {
-  func urlSession(
-    _ session: URLSession, task: URLSessionTask,
-    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
-    completionHandler: @escaping (URLRequest?) -> Void
-  ) { completionHandler(nil) }
-}
-struct RemoteAIService: AIService {
-  let endpoint: String
-  let lang: String
-  func run(_ kind: Operation, _ text: String) async throws -> Answer {
-    guard let url = URL(string: endpoint), url.scheme == "https", url.host != nil else {
-      throw URLError(.badURL)
-    }
-    var request = URLRequest(url: url, timeoutInterval: 35)
-    request.httpMethod = "POST"
-    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.setValue("Bearer " + Credential.get(), forHTTPHeaderField: "Authorization")
-    request.httpBody = try JSONEncoder().encode([
-      "operation": kind.rawValue, "text": String(text.prefix(8000)), "lang": lang,
-    ])
-    let session = URLSession(configuration: .ephemeral, delegate: NoRedirect(), delegateQueue: nil)
-    defer { session.invalidateAndCancel() }
-    for attempt in 0...1 {
-      try Task.checkCancellation()
-      let (data, response) = try await session.data(for: request)
-      let code = (response as? HTTPURLResponse)?.statusCode
-      if attempt == 0 && [502, 503, 504].contains(code ?? 0) {
-        try await Task.sleep(for: .seconds(1))
-        continue
-      }
-      guard code == 200 else { throw URLError(.badServerResponse) }
-      return try JSONDecoder().decode(Answer.self, from: data).validate()
-    }
-    throw URLError(.timedOut)
-  }
-}
 extension Store {
   var service: any AIService {
-    if settings.cloud && !demo {
-      return RemoteAIService(endpoint: settings.endpoint, lang: settings.lang)
-    }
     return MockAIService(t: t)
   }
 }
@@ -161,9 +121,7 @@ struct AIButton: View {
         ) { running = true }
         Text(
           s.t(
-            s.settings.cloud
-              ? "Sends up to 8,000 characters to your proxy and OpenAI."
-              : "Local demo · excerpt and prompts")
+            "Local demo · excerpt and prompts")
         ).font(.caption).foregroundStyle(.secondary)
       }
       if failed { Text(s.t("Request failed. Check connection and settings.")) }
@@ -198,7 +156,7 @@ struct Reflect: View {
     } else {
       AIButton(kind: .analyze, input: j.bodyText) { a in
         let r = AIReflection()
-        r.local = !s.settings.cloud
+        r.local = true
         r.danger = a.danger
         r.summary = a.summary
         r.observation = a.observation

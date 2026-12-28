@@ -1,0 +1,25 @@
+name: theinner-showcase
+services:
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docs:/srv:ro
+      - certificates:/data
+      - caddy_config:/config
+    depends_on: [feedback]
+  feedback:
+    build: .
+    restart: unless-stopped
+    environment:
+      FEEDBACK_DB: /data/feedback.sqlite
+    volumes:
+      - responses:/data
+volumes:
+  certificates:
+  caddy_config:
+  responses:

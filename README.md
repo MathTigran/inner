@@ -66,18 +66,18 @@ open Inner.xcodeproj
 2. Press **⌘R**. For a physical iPhone, first select your team in **Signing & Capabilities** and set a unique bundle identifier.
 3. Choose **Explore demo** for sample data or **Get started** to set up your private journal.
 
-The Xcode project is included. The app runs offline without an API key, server or third-party iOS packages.
+The Xcode project is included. The journal works offline. The optional Vent tab connects to a community server after you join. Write a separate public post or reply there. Your journal, check-ins and recordings stay on your device.
 
 ## Privacy
 
 - Your journal, profile and recordings stay on your device by default. You can lock Inner with Face ID or your device passcode.
 - Journal prompts use on-device rules. The app labels demo reflections so you can tell how they were generated.
-- Cloud AI is optional. When you enable it and request a reflection, the selected text goes through your HTTPS proxy to OpenAI. The OpenAI key stays on your server.
+- Transcription, journal prompts and weekly reflections run entirely on your iPhone.
 - Settings lets you export structured data as JSON, export your journal as Markdown or delete your data. Audio files are excluded from exports.
 
 ## Project status
 
-Voice recording and playback are available. Automatic transcription is planned for a later version. External episodes and cloud features require internet access.
+After recording, choose English or Russian and tap **Transcribe**. [TinyASR](DEVELOPMENT.md#offline-transcription) runs on your iPhone, even in airplane mode. Review the text before saving. You can also transcribe an existing recording by editing its entry. External episode links open in your browser and require internet access.
 
 Browse the [iOS app](Inner), [optional FastAPI backend](Backend) and [website](docs). The [developer guide](DEVELOPMENT.md) covers architecture, tests, known limitations and server setup.
 

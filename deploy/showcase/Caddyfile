@@ -1,0 +1,13 @@
+theinner.online {
+    encode gzip
+    handle /api/feedback {
+        request_body {
+            max_size 16KB
+        }
+        reverse_proxy feedback:8000
+    }
+    handle {
+        root * /srv
+        file_server
+    }
+}

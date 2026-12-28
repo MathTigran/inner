@@ -15,3 +15,4 @@ Screenshots/Podcast.png
 *.mobileprovision
 .env.*
 !.env.example
+/Launch/

@@ -4,6 +4,21 @@ import XCTest
 @testable import Inner
 
 final class InnerTests: XCTestCase {
+  func testTranscriptPreservesNotes() {
+    let transcript = "Сегодня хороший день."
+    let combined = TranscriptMerge.append(transcript, to: "Morning")
+    XCTAssertEqual(combined, "Morning\n\n" + transcript)
+    XCTAssertEqual(TranscriptMerge.append(transcript, to: combined), combined)
+    XCTAssertEqual(TranscriptMerge.append(transcript, to: " "), transcript)
+  }
+
+  func testTranscriptionDefaultsToLocal() async throws {
+    let service = TinyASRService()
+    do {
+      _ = try await service.transcribe(file: URL.temporaryDirectory.appending(path: UUID().uuidString), language: "en")
+      XCTFail("Missing audio must produce an error")
+    } catch TranscriptionError.invalidAudio {}
+  }
   @MainActor func testJournalFollowUpUsesSavedLocalContext() throws {
     let s = try Store(temporary: true)
     let now = Date()

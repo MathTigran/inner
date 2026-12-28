@@ -9,6 +9,7 @@ import SwiftUI
   let settings: AppSettings
   let demo: Bool
   let folder: URL
+  let transcription: any TranscriptionService
   var message: String?
   var switchMode: (Bool) -> Void = { _ in }
   var locale: Locale { Locale(identifier: settings.lang == "ru" ? "ru_RU" : "en_US") }
@@ -20,7 +21,9 @@ import SwiftUI
   }
   func date(_ d: Date) -> String { d.formatted(.dateTime.weekday().month().day().locale(locale)) }
   func save() { do { try db.save() } catch { message = t("Could not save. Please retry.") } }
-  init(demo: Bool = false, temporary: Bool = false) throws {
+  init(demo: Bool = false, temporary: Bool = false,
+       transcription: any TranscriptionService = TinyASRService()) throws {
+    self.transcription = demo ? TinyASRService() : transcription
     self.demo = demo
     let memory = demo || temporary
     let dir = URL.applicationSupportDirectory.appending(
@@ -49,6 +52,11 @@ import SwiftUI
     let a = try context.fetch(FetchDescriptor<AppSettings>()).first ?? AppSettings()
     profile = p
     settings = a
+    if !memory && (a.cloud || !a.endpoint.isEmpty) {
+      try? Credential.set("")
+      a.cloud = false
+      a.endpoint = ""
+    }
     if p.modelContext == nil { context.insert(p) }
     if a.modelContext == nil { context.insert(a) }
     if demo { seed() }
@@ -146,6 +154,7 @@ struct Tabs: View {
       }.tag(2)
       NavigationStack { Library() }.tabItem { Label(s.t("Library"), systemImage: "books.vertical") }
         .tag(3)
+      NavigationStack { CommunityView() }.tabItem { Label(s.t("Vent"), systemImage: "bubble.left.and.bubble.right") }.tag(4)
     }.onAppear { selection = Int(ProcessInfo.processInfo.environment["INNER_TAB"] ?? "") ?? 0 }
   }
 }

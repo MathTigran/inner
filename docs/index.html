@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f2">
-  <title>Inner — Private Journal &amp; Mood Tracker for iPhone</title>
+  <title>The Inner — Private Journal &amp; Mood Tracker for iPhone</title>
   <meta name="description" content="Keep a private journal on your iPhone. Track mood, sleep and energy, record voice notes and review your week. Works offline without an account.">
-  <link rel="canonical" href="https://mathtigran.github.io/inner/">
+  <link rel="canonical" href="https://theinner.online/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Inner">
-  <meta property="og:url" content="https://mathtigran.github.io/inner/">
-  <meta property="og:title" content="Inner — Private Journal &amp; Mood Tracker for iPhone">
+  <meta property="og:site_name" content="The Inner">
+  <meta property="og:url" content="https://theinner.online/">
+  <meta property="og:title" content="The Inner — Private Journal &amp; Mood Tracker for iPhone">
   <meta property="og:description" content="Record voice notes, track your mood and reflect on your week. Your journal stays on your iPhone by default.">
-  <meta property="og:image" content="https://mathtigran.github.io/inner/assets/inner-preview.jpg">
+  <meta property="og:image" content="https://theinner.online/assets/inner-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Inner for iPhone showing a daily mood check-in and voice journal">
@@ -22,13 +22,13 @@
     "@context": "https://schema.org",
     "@type": "MobileApplication",
     "name": "Inner",
-    "url": "https://mathtigran.github.io/inner/",
+    "url": "https://theinner.online/",
     "description": "A private iPhone journal with voice notes, mood tracking, guided prompts and weekly reflections.",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "iOS 17 or later",
     "inLanguage": ["en", "ru"],
-    "image": "https://mathtigran.github.io/inner/assets/icon.png",
-    "screenshot": "https://mathtigran.github.io/inner/assets/Today.webp",
+    "image": "https://theinner.online/assets/icon.png",
+    "screenshot": "https://theinner.online/assets/Today.webp",
     "sameAs": "https://github.com/MathTigran/inner"
   }
   </script>
@@ -38,13 +38,13 @@
 </head>
 <body id="top">
   <header class="wrap">
-    <a class="brand" href="#top"><img src="assets/icon.png" width="40" height="40" alt="">Inner</a>
+    <a class="brand" href="#top"><img src="assets/icon.png" width="40" height="40" alt="">The Inner</a>
     <nav aria-label="Main navigation">
       <a href="#tour">Features</a>
       <a href="#ideas">Daily tips</a>
       <a href="#privacy">Privacy</a>
     </nav>
-    <a class="outline" href="#start">How to install <span aria-hidden="true">↗</span></a>
+    <a class="outline" href="#feedback">Share feedback <span aria-hidden="true">↗</span></a>
   </header>
   <main>
     <section class="hero wrap">
@@ -69,6 +69,7 @@
         </div>
         <blockquote aria-live="polite">What would make the rest of today a little easier?</blockquote>
         <p class="caption">Take a moment to think it over or jot it down. This page doesn’t save your choice.</p>
+        <a class="tour-link" href="#tour">Explore the journal ↓</a>
       </div>
     </section>
     <section class="wrap tour" id="tour">
@@ -80,6 +81,7 @@
           <details name="tour"><summary>Come back to what matters</summary><p>If yesterday was hard, Inner might ask whether things feel any easier today. Pick another question or write freely. You decide which observations belong in My User Manual.</p></details>
           <details name="tour"><summary>See the whole week</summary><p>Look back at your entries alongside your sleep and energy levels. Try one small experiment, like a short walk after work. A week later, decide whether to keep it.</p></details>
         </div>
+        <a class="tour-link" href="#feedback">What would you use? ↓</a>
       </div>
       <div class="preview"><img class="phone" id="screen" src="assets/Journal.webp" width="660" height="1428" loading="lazy" alt="Journal timeline with sample entries"></div>
     </section>
@@ -126,8 +128,29 @@
       <h2>You choose what to share</h2>
       <div class="columns">
         <p>Your entries and recordings stay on your iPhone by default. You can lock your journal with Face ID or your passcode, export it as Markdown or delete all your data.</p>
-        <p>Journal prompts work on your device. Cloud AI is optional. If you set it up and request a reflection, the text you select goes to OpenAI through your configured server.</p>
+        <p>Transcription, journal prompts and weekly reflections work offline on your iPhone. The optional Vent tab lets you publish a separate post and discuss it anonymously online.</p>
       </div>
+    </section>
+    <section id="feedback" class="wrap" aria-labelledby="feedback-title">
+      <div><p class="eyebrow">Help shape The Inner</p>
+        <h2 id="feedback-title">What would make you open it tomorrow?</h2>
+        <p>Your answer goes privately to the project team. Please leave out names and personal health details.</p>
+      </div>
+      <form id="feedback-form" action="/api/feedback" method="post">
+        <label for="feedback-need">What would you want from a journal like this?</label>
+        <textarea id="feedback-need" name="need" maxlength="1200" rows="4" required></textarea>
+        <label for="feedback-price">What monthly price would feel fair? <span>(optional)</span></label>
+        <select id="feedback-price" name="price">
+          <option value="">Choose an amount in USD</option><option value="free">Free only</option>
+          <option value="1-3">$1–3</option><option value="4-7">$4–7</option>
+          <option value="8+">$8 or more</option><option value="unsure">I'm unsure</option>
+        </select>
+        <label hidden>Website<input name="website" autocomplete="off" tabindex="-1"></label>
+        <button class="primary" type="submit" disabled>Send feedback</button>
+        <noscript>Enable JavaScript to send your feedback.</noscript>
+        <p role="status" id="feedback-status"></p>
+        <a id="google-feedback" hidden>Open the survey in Google Forms ↗</a>
+      </form>
     </section>
     <section id="start" class="wrap">
       <h2>How to install Inner on iPhone</h2>
@@ -135,6 +158,6 @@
       <a class="primary" href="https://github.com/MathTigran/inner/blob/main/DEVELOPMENT.md#run">View setup instructions <span aria-hidden="true">↗</span></a>
     </section>
   </main>
-  <footer class="wrap"><a class="brand" href="#top">Inner</a><a href="https://github.com/MathTigran/inner/issues">Share feedback on GitHub ↗</a></footer>
+  <footer class="wrap"><a class="brand" href="#top">The Inner</a><a href="#feedback">Share feedback ↑</a></footer>
 </body>
 </html>

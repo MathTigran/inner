@@ -114,6 +114,10 @@ struct Composer: View {
   var voice = false
   @State private var mic = Recorder()
   @State private var keep = true
+  @State private var confirmAudioRemoval = false
+  @State private var transcribing = false
+  @State private var recordingLanguage = "en"
+  @State private var transcriptionStatus = ""
   @State private var error = false
   @State private var original = ""
   @State private var saved = false
@@ -124,6 +128,25 @@ struct Composer: View {
   @State private var response = ""
   @State private var adviceVisible = false
   @State private var hidden = false
+  private func saveEntry(removeAudio: Bool = false) {
+    if original != j.bodyText && !j.draft { s.invalidate(j) }
+    j.tags = j.tags.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    j.draft = false
+    let removed = removeAudio && !empty ? j.audio : nil
+    let removedFile = removed?.file
+    if let removed {
+      j.audio = nil
+      s.db.delete(removed)
+    }
+    do {
+      try s.db.save()
+      saved = true
+      if let removedFile {
+        try FileManager.default.removeItem(at: s.folder.appending(path: removedFile))
+      }
+      dismiss()
+    } catch { self.error = true }
+  }
   private func guidance(_ guide: JournalGuide) -> some View {
     let prompt = guide.prompt(draft: response, step: promptStep)
     return VStack(alignment: .leading, spacing: 10) {
@@ -199,7 +222,8 @@ struct Composer: View {
             }
         } else if let clip = j.audio {
           Player(file: s.folder.appending(path: clip.file))
-          Button(s.t("Transcribe · Coming later")) {}.disabled(true)
+          TranscriptPanel(running: $transcribing, language: $recordingLanguage,
+                          message: transcribing ? "" : transcriptionStatus)
           Toggle(
             s.t("Keep original audio"), isOn: Binding(get: { empty || keep }, set: { keep = $0 })
           ).disabled(empty)
@@ -222,7 +246,7 @@ struct Composer: View {
           Text("–").tag(0)
           ForEach(1...5, id: \.self) { Text("\($0)").tag($0) }
         }.pickerStyle(.segmented)
-        if j.draft && !mic.pending {
+        if j.draft && !mic.pending && !transcribing {
           Remove(s.t("Discard draft")) {
             mic.stop(j)
             s.remove(j)
@@ -235,30 +259,53 @@ struct Composer: View {
         }
         ToolbarItem(placement: .confirmationAction) {
           Button(s.t("Save")) {
-            if original != j.bodyText && !j.draft { s.invalidate(j) }
-            j.tags = j.tags.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            j.draft = false
-            let removed = !keep && !empty ? j.audio : nil
-            let removedFile = removed?.file
-            if let removed {
-              j.audio = nil
-              s.db.delete(removed)
+            if j.audio != nil && !keep && !empty {
+              confirmAudioRemoval = true
+            } else {
+              saveEntry()
             }
-            do {
-              try s.db.save()
-              saved = true
-              if let removedFile {
-                try FileManager.default.removeItem(at: s.folder.appending(path: removedFile))
-              }
-              dismiss()
-            } catch { self.error = true }
-          }.disabled(mic.audio != nil || mic.pending || (empty && j.audio == nil))
+          }.disabled(mic.audio != nil || mic.pending || transcribing || (empty && j.audio == nil))
             .accessibilityIdentifier("saveEntry")
         }
       }
     }.interactiveDismissDisabled(mic.audio != nil)
+      .confirmationDialog(
+        s.t("Save without the original recording?"), isPresented: $confirmAudioRemoval,
+        titleVisibility: .visible
+      ) {
+        Button(s.t("Keep original audio")) {
+          keep = true
+          saveEntry()
+        }
+        Button(s.t("Delete recording and save text"), role: .destructive) {
+          saveEntry(removeAudio: true)
+        }
+        Button(s.t("Cancel"), role: .cancel) {}
+      }
       .alert(s.t("Could not save. Please retry."), isPresented: $error) { Button("OK") {} }
+      .task(id: transcribing) {
+        guard transcribing, let clip = j.audio else { return }
+        transcriptionStatus = ""
+        do {
+          let result = try await s.transcription.transcribe(
+            file: s.folder.appending(path: clip.file), language: recordingLanguage)
+          try Task.checkCancellation()
+          guard transcribing, j.audio?.id == clip.id else { return }
+          j.bodyText = TranscriptMerge.append(result, to: j.bodyText)
+          transcriptionStatus = "Review the transcript in your entry below."
+          if j.draft { s.save() }
+        } catch {
+          guard !Task.isCancelled else { return }
+          if case TranscriptionError.noSpeech = error {
+            transcriptionStatus = "No speech detected. Check the recording and language."
+          } else {
+            transcriptionStatus = "Could not transcribe. Keep your recording and try again."
+          }
+        }
+        transcribing = false
+      }
       .task {
+        recordingLanguage = s.settings.lang
         original = j.bodyText
         originalTags = j.tags
         originalMood = j.mood
@@ -271,6 +318,7 @@ struct Composer: View {
       }
       .onChange(of: phase) { _, v in
         if v == .background {
+          transcribing = false
           if mic.pending { mic.abandoned = true }
           mic.stop(j)
           s.save()

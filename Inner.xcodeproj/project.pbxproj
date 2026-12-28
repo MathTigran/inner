@@ -7,11 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0886536E3963D2D13314BC3D /* en-ru-uk.tzf in Resources */ = {isa = PBXBuildFile; fileRef = 39E610FDA8CFB5D3415B02FA /* en-ru-uk.tzf */; };
 		08F3FDCB2757143FCFAABC04 /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E1B964B79AD4D69E7E83D1 /* Insights.swift */; };
 		1190D80B35ADAE0D3B936696 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7E535FE0478664D1FBCC5BF7 /* InfoPlist.strings */; };
 		12CAE6766515E9CD5DD7D9FB /* Weekend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694F99A4E827171F9FD09608 /* Weekend.swift */; };
 		1C4E0FDDF5F6072452E526AC /* AI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E05D5595E961C6FE81FB09E /* AI.swift */; };
+		1C87B941B593C623179E90C0 /* Transcription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27BDD5A8DD7DE84585C9A580 /* Transcription.swift */; };
+		20E578824BBE1885690019E3 /* TranscriptPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 167F6E03A419880E8C7D5A37 /* TranscriptPanel.swift */; };
 		21B9028641534A46F5E03E4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 72DE104F0AAFFB5B056F8061 /* Assets.xcassets */; };
+		24AE8625B511199A254A5944 /* TinyASRLicense.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4518359190225B7A2D66B9A5 /* TinyASRLicense.txt */; };
+		45E6EAB94A70D34203FA973E /* SileroLicense.txt in Resources */ = {isa = PBXBuildFile; fileRef = E8AE32CF42A2DFA3574C2336 /* SileroLicense.txt */; };
 		48593E01906FBEDA99303204 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 977E590697C0803F908A5649 /* Localizable.strings */; };
 		54F9E66B9809F27C2C81331F /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 342D83713628D2C4809B08F1 /* Style.swift */; };
 		57BAFB4F17B82F98FCCE00ED /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 615AF4FF04FDE25A515C47EF /* Models.swift */; };
@@ -23,11 +28,15 @@
 		794A0476A0C8E23DAC5B17D7 /* InnerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C7A4EE0F48F3FBF98101B8 /* InnerApp.swift */; };
 		9A73C6A711E5D138F56B8DF4 /* InnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A975C5405C242A60D223DC1 /* InnerTests.swift */; };
 		9C334C5E828E5164D613B878 /* Today.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98714AFA9D093F3EE8DEC47 /* Today.swift */; };
+		9DDCA0A6F54CB1638355409C /* CommunityAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5CD2BDF6512B8826066CECB /* CommunityAPI.swift */; };
+		C016F5B7DD9713F304A8ECA0 /* silero_vad.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 2BEE7557863CD307B7B32BC2 /* silero_vad.onnx */; };
 		C71B06D771187BD4D8D8DAC3 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A445F3436D2875ABCA59968 /* Library.swift */; };
+		CD9D80986EDFE95280DFFFF5 /* TinyASR.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = CBC3013E0869B70038C3E695 /* TinyASR.xcframework */; };
 		D9A2F548C7D3C61CA61E9468 /* Flows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928AD778B7F783DE511F3D43 /* Flows.swift */; };
 		E5330A648B693066D13DC327 /* Composer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CA6959FA298189017F0A85 /* Composer.swift */; };
 		E7D5B6F3A55147ECEBF0A008 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4BD7B89FFCA25369798037 /* Demo.swift */; };
 		E8E1ED68FCFCC8C22C81C9AA /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AA9E0FC39D4E23CE2FF3084 /* Journal.swift */; };
+		EE640B5006B020197E2C0F9E /* CommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35A25637E14268AEAEBBA14 /* CommunityView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -52,8 +61,13 @@
 		0E05D5595E961C6FE81FB09E /* AI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AI.swift; sourceTree = "<group>"; };
 		0F54666DE4841964CBBF3E90 /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
 		15C7A4EE0F48F3FBF98101B8 /* InnerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InnerApp.swift; sourceTree = "<group>"; };
+		167F6E03A419880E8C7D5A37 /* TranscriptPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptPanel.swift; sourceTree = "<group>"; };
 		187D819450BD5E8BEA91AF88 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		27BDD5A8DD7DE84585C9A580 /* Transcription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcription.swift; sourceTree = "<group>"; };
+		2BEE7557863CD307B7B32BC2 /* silero_vad.onnx */ = {isa = PBXFileReference; path = silero_vad.onnx; sourceTree = "<group>"; };
 		342D83713628D2C4809B08F1 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		39E610FDA8CFB5D3415B02FA /* en-ru-uk.tzf */ = {isa = PBXFileReference; path = "en-ru-uk.tzf"; sourceTree = "<group>"; };
+		4518359190225B7A2D66B9A5 /* TinyASRLicense.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = TinyASRLicense.txt; sourceTree = "<group>"; };
 		4A975C5405C242A60D223DC1 /* InnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InnerTests.swift; sourceTree = "<group>"; };
 		5A445F3436D2875ABCA59968 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		615AF4FF04FDE25A515C47EF /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -71,10 +85,25 @@
 		B7F103803C18A863B730205C /* InnerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C691B298C27F67B3F6817522 /* Welcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Welcome.swift; sourceTree = "<group>"; };
 		C94941174D0C603F462792B0 /* InnerUI.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InnerUI.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CBC3013E0869B70038C3E695 /* TinyASR.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TinyASR.xcframework; path = Vendor/TinyASR.xcframework; sourceTree = "<group>"; };
 		CD4BD7B89FFCA25369798037 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
 		D98714AFA9D093F3EE8DEC47 /* Today.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Today.swift; sourceTree = "<group>"; };
+		E5CD2BDF6512B8826066CECB /* CommunityAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityAPI.swift; sourceTree = "<group>"; };
+		E8AE32CF42A2DFA3574C2336 /* SileroLicense.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SileroLicense.txt; sourceTree = "<group>"; };
+		F35A25637E14268AEAEBBA14 /* CommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityView.swift; sourceTree = "<group>"; };
 		F60211DFFE95072E01DAF215 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		39D106FF1E7D9775E92DD025 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD9D80986EDFE95280DFFFF5 /* TinyASR.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		1C7FFEB6F3269A3E7A5FA7A7 /* Tests */ = {
@@ -105,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				77CA6959FA298189017F0A85 /* Composer.swift */,
+				167F6E03A419880E8C7D5A37 /* TranscriptPanel.swift */,
 			);
 			path = Recording;
 			sourceTree = "<group>";
@@ -138,6 +168,14 @@
 			path = Inner;
 			sourceTree = "<group>";
 		};
+		3E2EF3C2113260935C0C8EF2 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				CBC3013E0869B70038C3E695 /* TinyASR.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		4B9E8B758E0A30F9C3E86BA4 /* Memory */ = {
 			isa = PBXGroup;
 			children = (
@@ -164,6 +202,15 @@
 			path = Journal;
 			sourceTree = "<group>";
 		};
+		56F1A017A82D2C8540D42DDE /* Community */ = {
+			isa = PBXGroup;
+			children = (
+				E5CD2BDF6512B8826066CECB /* CommunityAPI.swift */,
+				F35A25637E14268AEAEBBA14 /* CommunityView.swift */,
+			);
+			path = Community;
+			sourceTree = "<group>";
+		};
 		5900B343ECAB688501800BCA /* Experiments */ = {
 			isa = PBXGroup;
 			children = (
@@ -178,8 +225,20 @@
 				35EA01129EB81F19592D33A7 /* Inner */,
 				1C7FFEB6F3269A3E7A5FA7A7 /* Tests */,
 				DEE15902753E9C71DB540CF4 /* UITests */,
+				3E2EF3C2113260935C0C8EF2 /* Frameworks */,
 				51C02383F2EA3865C6C7F23C /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		6F1AECE227AE438972620341 /* ASR */ = {
+			isa = PBXGroup;
+			children = (
+				39E610FDA8CFB5D3415B02FA /* en-ru-uk.tzf */,
+				2BEE7557863CD307B7B32BC2 /* silero_vad.onnx */,
+				E8AE32CF42A2DFA3574C2336 /* SileroLicense.txt */,
+				4518359190225B7A2D66B9A5 /* TinyASRLicense.txt */,
+			);
+			path = ASR;
 			sourceTree = "<group>";
 		};
 		72DC03E9F598DF9B4A6AE3AA /* Insights */ = {
@@ -202,6 +261,7 @@
 			isa = PBXGroup;
 			children = (
 				72DE104F0AAFFB5B056F8061 /* Assets.xcassets */,
+				6F1AECE227AE438972620341 /* ASR */,
 				7E535FE0478664D1FBCC5BF7 /* InfoPlist.strings */,
 				977E590697C0803F908A5649 /* Localizable.strings */,
 			);
@@ -227,6 +287,7 @@
 		BEFD1BFDFD8133CCBACCF825 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				56F1A017A82D2C8540D42DDE /* Community */,
 				5900B343ECAB688501800BCA /* Experiments */,
 				72DC03E9F598DF9B4A6AE3AA /* Insights */,
 				51EFA32687DF72AA430296B0 /* Journal */,
@@ -255,6 +316,7 @@
 			children = (
 				0E05D5595E961C6FE81FB09E /* AI.swift */,
 				615AF4FF04FDE25A515C47EF /* Models.swift */,
+				27BDD5A8DD7DE84585C9A580 /* Transcription.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -302,6 +364,7 @@
 			buildPhases = (
 				422A19C64DD40B81D447FD32 /* Sources */,
 				B516236583FB117DC1DEAE7A /* Resources */,
+				39D106FF1E7D9775E92DD025 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -376,6 +439,10 @@
 				21B9028641534A46F5E03E4F /* Assets.xcassets in Resources */,
 				1190D80B35ADAE0D3B936696 /* InfoPlist.strings in Resources */,
 				48593E01906FBEDA99303204 /* Localizable.strings in Resources */,
+				45E6EAB94A70D34203FA973E /* SileroLicense.txt in Resources */,
+				24AE8625B511199A254A5944 /* TinyASRLicense.txt in Resources */,
+				0886536E3963D2D13314BC3D /* en-ru-uk.tzf in Resources */,
+				C016F5B7DD9713F304A8ECA0 /* silero_vad.onnx in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -395,6 +462,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				1C4E0FDDF5F6072452E526AC /* AI.swift in Sources */,
+				9DDCA0A6F54CB1638355409C /* CommunityAPI.swift in Sources */,
+				EE640B5006B020197E2C0F9E /* CommunityView.swift in Sources */,
 				E5330A648B693066D13DC327 /* Composer.swift in Sources */,
 				E7D5B6F3A55147ECEBF0A008 /* Demo.swift in Sources */,
 				794A0476A0C8E23DAC5B17D7 /* InnerApp.swift in Sources */,
@@ -407,6 +476,8 @@
 				5AC7BE4CCDD56137284E5670 /* Preferences.swift in Sources */,
 				54F9E66B9809F27C2C81331F /* Style.swift in Sources */,
 				9C334C5E828E5164D613B878 /* Today.swift in Sources */,
+				20E578824BBE1885690019E3 /* TranscriptPanel.swift in Sources */,
+				1C87B941B593C623179E90C0 /* Transcription.swift in Sources */,
 				7613F9D2283CD1CC3083B9B9 /* Trial.swift in Sources */,
 				12CAE6766515E9CD5DD7D9FB /* Weekend.swift in Sources */,
 				5E6BBFC309ADACED4F0F449D /* Welcome.swift in Sources */,
@@ -559,6 +630,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Vendor\"",
+				);
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your private journal.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record voice journal entries.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -593,6 +668,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Vendor\"",
+				);
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your private journal.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record voice journal entries.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

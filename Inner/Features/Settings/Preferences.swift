@@ -20,8 +20,6 @@ struct Preferences: View {
   @State private var document: Archive?
   @State private var exporting = false
   @State private var markdown = false
-  @State private var token = ""
-  @State private var endpoint = ""
   @State private var error = false
   func export(_ md: Bool) {
     do {
@@ -109,36 +107,6 @@ struct Preferences: View {
                 }
               }))
         }
-        Section(s.t("Cloud AI")) {
-          Text(
-            s.t(
-              "Only when you request a reflection, summary or translation, the selected text goes to your HTTPS proxy and OpenAI. Audio stays local."
-            )
-          ).font(.footnote)
-          if !a.cloud {
-            TextField("https://…/reflect", text: $endpoint).textInputAutocapitalization(.never)
-              .autocorrectionDisabled()
-            SecureField(s.t("Proxy token"), text: $token)
-          }
-          Toggle(
-            s.t("Allow cloud processing"),
-            isOn: Binding(
-              get: { a.cloud },
-              set: { value in
-                do {
-                  try Credential.set(value ? token : "")
-                  a.endpoint = endpoint
-                  a.cloud = value
-                  token = ""
-                  s.save()
-                } catch { self.error = true }
-              })
-          ).disabled(
-            !a.cloud
-              && (token.isEmpty || URL(string: endpoint)?.scheme != "https"
-                || URL(string: endpoint)?.host == nil)
-          )
-        }
         Section {
           Button(s.t("Export all · JSON")) { export(false) }
           Button(s.t("Export journal · Markdown")) { export(true) }
@@ -149,8 +117,22 @@ struct Preferences: View {
       Section("Inner · 1.0") {
         Text(s.t(privacy))
         Text(s.t("Understand yourself better every week."))
+        NavigationLink("TinyASR · GPL-3.0-or-later") {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+              Link("TinyASR · dkaraush", destination: URL(string: "https://github.com/dkaraush/tinyasr")!)
+              Link("YODAS v3 · ESPnet · CC BY 3.0", destination: URL(string: "https://huggingface.co/datasets/espnet/yodas3")!)
+              ForEach(["SileroLicense", "TinyASRLicense"], id: \.self) { name in
+                if let url = Bundle.main.url(forResource: name, withExtension: "txt"),
+                   let license = try? String(contentsOf: url, encoding: .utf8) {
+                  Text(verbatim: license).font(.footnote)
+                }
+              }
+            }.padding()
+          }
+        }
       }
-    }.navigationTitle(s.t("Settings")).onAppear { endpoint = a.endpoint }
+    }.navigationTitle(s.t("Settings"))
       .fileExporter(
         isPresented: $exporting, document: document, contentType: markdown ? .plainText : .json,
         defaultFilename: markdown ? "Journal.md" : "Inner.json"

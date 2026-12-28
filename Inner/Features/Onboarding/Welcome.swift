@@ -17,7 +17,7 @@ let interests = [
   "Physical health", "Philosophy", "Personal development",
 ]
 let privacy =
-  "Your journal stays on this device. You choose which memories to confirm. Cloud AI is optional. Remove audio after transcription or keep it with your entry. Delete all your data in Settings."
+  "Your journal stays on this device. You choose which memories to confirm. Transcription and reflection work offline. You can keep audio with your entry or save just the text you write. Delete all your data in Settings."
 struct ProfileFields: View {
   @Environment(Store.self) var s
   func clock(_ key: String, _ minutes: Binding<Int>) -> some View {

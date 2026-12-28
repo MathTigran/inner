@@ -161,16 +161,6 @@ struct KnowledgeDetail: View {
       if !item.url.isEmpty, let url = URL(string: item.url) { Link(item.url, destination: url) }
       if !item.content.isEmpty {
         Text(item.content)
-        if s.settings.cloud {
-          ForEach([Operation.summary, .translate], id: \.rawValue) { kind in
-            AIButton(kind: kind, input: item.content) { a in
-              item.result = a.danger ? s.t(dangerText) : a.summary
-              s.save()
-            }
-          }
-        } else {
-          Text(s.t("Enable cloud AI in Settings for summaries and translation."))
-        }
         if !item.result.isEmpty { Text(item.result).tile(.mintWash) }
         NavigationLink(s.t("Start an experiment")) { ExperimentForm(title: item.title) }
       }
