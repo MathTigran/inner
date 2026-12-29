@@ -20,7 +20,7 @@ iOS 17+ &nbsp; · &nbsp; SwiftUI &nbsp; · &nbsp; SwiftData &nbsp; · &nbsp; Eng
 
 This test branch uses a separate app identifier so your original Inner journal stays separate. Open the included `Inner.xcodeproj` on a Mac with Xcode 16 or newer, select **Inner** and an iPhone simulator running iOS 17+, then press **⌘R**. Choose **Explore demo** for fictional data. The screenshots below show the earlier interface.
 
-1. Open **Vent → Vent in private**. Try a made-up note. Close and discard it, then repeat and save it. Only the saved entry should appear in **Journal**. Public discussion is disabled in the demo.
+1. Open **Vent → Vent in private**. Try a made-up note. Start with **Just let it out**, or use **What would help?** for a question about wording, perspective or a next step. These optional questions are preset. Changing the selection leaves your words intact and the choice resets when you close the sheet. Close and discard the note, then repeat and save it. Only the saved entry should appear in **Journal**. Public discussion is disabled in the demo.
 2. On **Today**, select **What’s changed?** and add a follow-up. Open the original in **Journal** to see both. Removing the original keeps the follow-up as a separate entry.
 3. Edit today's check-in and set **Walk today?**. In **Insights**, compare energy scores for days with and without a walk. Skipped answers are excluded. Each group needs two days. This comparison cannot tell you what caused a change.
 

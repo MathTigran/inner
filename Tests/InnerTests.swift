@@ -1,9 +1,27 @@
 import SwiftData
 import XCTest
+import UIKit
 
 @testable import Inner
 
 final class InnerTests: XCTestCase {
+  @MainActor func testPrivateVentSymbolAndOfflineAssets() throws {
+    XCTAssertNotNil(UIImage(systemName: PrivateVentButton.icon))
+    for name in ["en-ru-uk.tzf", "silero_vad.onnx"] {
+      let url = try XCTUnwrap(Bundle.main.resourceURL).appending(path: name)
+      XCTAssertTrue(FileManager.default.isReadableFile(atPath: url.path), name)
+      let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+      XCTAssertGreaterThan(size, 1_000_000, name)
+    }
+  }
+
+  func testVentQuestionsAreOptionalAndDistinct() {
+    XCTAssertNil(VentIntent.listen.question)
+    let questions = VentIntent.allCases.compactMap(\.question)
+    XCTAssertEqual(Set(questions).count, 3)
+    XCTAssertFalse(questions.contains(""))
+  }
+
   @MainActor func testReturnCardUsesPreviousSevenCalendarDays() {
     let today = Date().midnight
     func entry(_ date: Date, draft: Bool = false) -> JournalEntry {

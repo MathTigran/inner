@@ -383,3 +383,13 @@
 "Only explicit answers count. A difference does not prove a cause." = "Учитываем только ответы «Да» и «Нет». Разница в оценках не говорит о причине.";
 "Mark at least two days with a walk and two without in Today." = "Для сравнения отметьте на экране «Сегодня» хотя бы два дня с прогулкой и два без неё.";
 "Reports always cover the last seven days." = "Отчёт всегда охватывает последние семь дней.";
+"What would help?" = "Что сейчас поможет?";
+"Just let it out" = "Просто выговориться";
+"Find the words" = "Подобрать слова";
+"Get some perspective" = "Взглянуть со стороны";
+"Choose one next step" = "Выбрать следующий шаг";
+"If someone could hear you right now, what would you want them to understand?" = "Представьте, что вас сейчас слушают. Что вам больше всего хочется донести?";
+"Imagine a friend told you this story. What would you notice first?" = "Если бы эту историю рассказал близкий человек, на что вы бы обратили внимание в первую очередь?";
+"What is one small thing you could do now? What can wait?" = "Какой маленький шаг вам сейчас по силам? Что может подождать?";
+"The offline speech model is unavailable. You can still save the recording." = "Модель распознавания речи недоступна. Аудио по-прежнему можно сохранить.";
+"Cannot read this recording. Check playback or type your note." = "Не удаётся прочитать запись. Проверьте, воспроизводится ли она, или введите текст.";

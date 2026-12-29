@@ -299,7 +299,11 @@ struct Composer: View {
           if j.draft { s.save() }
         } catch {
           guard !Task.isCancelled else { return }
-          if case TranscriptionError.noSpeech = error {
+          if case TranscriptionError.unavailable = error {
+            transcriptionStatus = "The offline speech model is unavailable. You can still save the recording."
+          } else if case TranscriptionError.invalidAudio = error {
+            transcriptionStatus = "Cannot read this recording. Check playback or type your note."
+          } else if case TranscriptionError.noSpeech = error {
             transcriptionStatus = "No speech detected. Check the recording and language."
           } else {
             transcriptionStatus = "Could not transcribe. Keep your recording and try again."
@@ -487,13 +491,14 @@ extension Store {
 
 // Separate from the public Vent community. Opening this sheet never inserts a draft.
 struct PrivateVentButton: View {
+  static let icon = "lock.fill"
   @Environment(Store.self) private var s
   @State private var open = false
 
   var body: some View {
     Button { open = true } label: {
       Label(s.settings.lang == "ru" ? "Выговориться для себя" : "Vent in private",
-            systemImage: "lock.bubble")
+            systemImage: PrivateVentButton.icon)
         .frame(maxWidth: .infinity, minHeight: 44)
     }
     .accessibilityIdentifier("privateVent")
@@ -510,7 +515,25 @@ private enum PrivateVentFiles {
   static func cleanUpOnce() { _ = sweep }
 }
 
+// These questions are fixed. The private sheet never reads past entries or analyzes a draft.
+enum VentIntent: String, CaseIterable {
+  case listen = "Just let it out"
+  case words = "Find the words"
+  case perspective = "Get some perspective"
+  case next = "Choose one next step"
+
+  var question: String? {
+    switch self {
+    case .listen: return nil
+    case .words: return "If someone could hear you right now, what would you want them to understand?"
+    case .perspective: return "Imagine a friend told you this story. What would you notice first?"
+    case .next: return "What is one small thing you could do now? What can wait?"
+    }
+  }
+}
+
 private struct PrivateVentSheet: View {
+  @State private var intent: VentIntent = .listen
   @Environment(Store.self) private var s
   @Environment(\.scenePhase) private var phase
   @Environment(\.dismiss) private var dismiss
@@ -534,6 +557,18 @@ private struct PrivateVentSheet: View {
           Text(ru
             ? "Ничего не публикуется. Закройте заметку, чтобы удалить её, или сохраните её в дневнике."
             : "Nothing is posted. Close the note to discard it or save it to your journal.")
+          VStack(alignment: .leading, spacing: 4) {
+            Text(s.t("What would help?")).font(.subheadline).foregroundStyle(.secondary)
+            Picker(s.t("What would help?"), selection: $intent) {
+              ForEach(VentIntent.allCases, id: \.self) { choice in
+                Text(s.t(choice.rawValue)).tag(choice)
+              }
+            }.pickerStyle(.menu).labelsHidden().accessibilityIdentifier("ventIntent")
+          }
+          if let question = intent.question {
+            Text(s.t(question)).font(.body.weight(.medium))
+              .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("ventQuestion")
+          }
           TextField(s.t("Write your thoughts…"), text: $text, axis: .vertical)
             .lineLimit(4...12).autocorrectionDisabled().accessibilityIdentifier("privateVentText")
         }

@@ -36,6 +36,9 @@ actor TinyASRService: TranscriptionService {
     guard ["en", "ru"].contains(language), let resources else {
       throw TranscriptionError.unavailable
     }
+    guard FileManager.default.isReadableFile(atPath: file.path) else {
+      throw TranscriptionError.invalidAudio
+    }
     var input: ExtAudioFileRef?
     guard ExtAudioFileOpenURL(file as CFURL, &input) == noErr, let input else {
       throw TranscriptionError.invalidAudio
@@ -58,6 +61,10 @@ actor TinyASRService: TranscriptionService {
 
     let recognizer = resources.appending(path: "en-ru-uk.tzf")
     let detector = resources.appending(path: "silero_vad.onnx")
+    guard FileManager.default.isReadableFile(atPath: recognizer.path),
+          FileManager.default.isReadableFile(atPath: detector.path) else {
+      throw TranscriptionError.unavailable
+    }
     var error = [CChar](repeating: 0, count: 512)
     guard let model = tinyasr_load_file(recognizer.path, detector.path, &error, 512) else {
       throw TranscriptionError.unavailable

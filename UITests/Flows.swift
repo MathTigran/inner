@@ -49,7 +49,18 @@ final class Flows: XCTestCase {
     let field = app.descendants(matching: .any)["privateVentText"].firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     field.tap()
+    XCTAssertFalse(app.staticTexts["ventQuestion"].exists)
     field.typeText("A fictional moment")
+    let intent = app.buttons["ventIntent"].firstMatch
+    intent.tap()
+    app.buttons["Find the words"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["ventQuestion"].waitForExistence(timeout: 3))
+    XCTAssertEqual(field.value as? String, "A fictional moment")
+    intent.tap()
+    app.buttons["Just let it out"].firstMatch.tap()
+    let hidden = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "exists == false"), object: app.staticTexts["ventQuestion"])
+    XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 3), .completed)
     let save = app.buttons["savePrivateVent"]
     if !save.isHittable { app.swipeUp() }
     save.tap()
