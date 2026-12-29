@@ -1,6 +1,42 @@
 import Foundation
 import Security
 
+// Existing community servers accept only "discussion". A visible heading
+// keeps the author's request readable on older clients as well.
+enum ReplyPreference: String, CaseIterable {
+  case discussion = "Open discussion"
+  case listen = "Just venting"
+  case advice = "Advice welcome"
+
+  var hint: String {
+    switch self {
+    case .listen: return "They just want to be heard. Acknowledge how they feel without offering advice."
+    case .advice: return "Advice is welcome. Share what helped you in a similar situation."
+    case .discussion: return ""
+    }
+  }
+
+  func message(_ draft: String, title: String) -> String {
+    let body = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard self != .discussion, !body.isEmpty else { return body }
+    return "[\(title)]\n\n" + body
+  }
+
+  // Keep recognizing these published headings even if the UI wording changes.
+  static func split(_ text: String) -> (preference: Self, body: String) {
+    for (heading, preference) in [
+      ("Just venting", Self.listen), ("Просто выговориться", Self.listen),
+      ("Advice welcome", Self.advice), ("Буду рад совету", Self.advice),
+    ] {
+      let prefix = "[\(heading)]\n\n"
+      if text.hasPrefix(prefix), text.count > prefix.count {
+        return (preference, String(text.dropFirst(prefix.count)))
+      }
+    }
+    return (.discussion, text)
+  }
+}
+
 struct CommunityPost: Decodable, Identifiable {
   let id: String
   let text: String

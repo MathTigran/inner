@@ -143,17 +143,56 @@ struct CheckForm: View {
 }
 struct ReflectionHero: View {
   @Environment(Store.self) var s
+  @State private var starter = ""
+
+  private var russian: Bool { s.settings.lang == "ru" }
+  private var prompts: [String] {
+    if russian {
+      return [
+        "Сейчас больше всего хочется…",
+        "Мне трудно сказать вслух…",
+        "Мне сейчас нужна поддержка или решение?",
+      ]
+    }
+    return [
+      "Right now, what I want most is…",
+      "It’s hard for me to say out loud…",
+      "Do I need support or a solution right now?",
+    ]
+  }
+
+  private func clearStarter() { starter = "" }
+
   var body: some View {
     VStack(spacing: 12) {
-      Text(s.t("What's on your mind?")).font(.title2.bold())
-      Text(s.t("Talk freely. We'll help you make sense of it.")).font(.subheadline).foregroundStyle(
-        .secondary)
+      Text(starter.isEmpty ? s.t("What's on your mind?") : starter)
+        .font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+      Text(russian
+        ? "Нет сил писать? Можно ответить голосом. Хватит и одной фразы."
+        : "Too tired to type? Say it out loud. One sentence is enough.")
+        .font(.subheadline).foregroundStyle(.secondary)
       HStack(spacing: 18) {
         Wave()
-        ComposeButton(voice: true, label: "")
+        ComposeButton(prompt: starter, voice: true, label: "", onFinish: clearStarter)
         Wave().scaleEffect(x: -1, y: 1)
       }.padding(.vertical, 8)
-      ComposeButton(voice: false, label: s.t("Write instead"))
+      ComposeButton(prompt: starter, voice: false, label: s.t("Write instead"), onFinish: clearStarter)
+      Menu {
+        ForEach(prompts, id: \.self) { prompt in
+          Button(prompt) { starter = prompt }
+        }
+        if !starter.isEmpty {
+          Divider()
+          Button(s.t("Write freely"), action: clearStarter)
+        }
+      } label: {
+        Label(starter.isEmpty
+          ? (russian ? "Не знаю, с чего начать" : "Not sure where to start?")
+          : (russian ? "Сменить или убрать подсказку" : "Change or clear prompt"),
+          systemImage: "text.bubble")
+          .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+      }.accessibilityIdentifier("quickStart")
+        .onChange(of: s.settings.lang) { _, _ in clearStarter() }
     }.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 6).tile(
       .mintWash)
   }

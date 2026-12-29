@@ -6,7 +6,7 @@
 
 **A private journal and mood tracker for iPhone with voice notes and weekly reflections.**
 
-**[Visit the Inner website and try a journal prompt →](https://mathtigran.github.io/inner/)**
+**[The Inner · Try a journal prompt →](https://theinner.online/#question)**
 
 [Get started](#get-started) · [Developer guide](DEVELOPMENT.md) · [Feedback](https://github.com/MathTigran/inner/issues)
 
@@ -50,7 +50,7 @@ Suppose you find it hard to switch off after work. For one week, try taking a te
 
 The weekend planner starts with a question. *How would you like to feel on Monday?* Your hobbies and favorite ways to unwind help shape the suggestions.
 
-[Explore daily tips on attention, motivation and sleep](https://mathtigran.github.io/inner/#ideas)
+[Explore a sample week of journal entries, energy ratings and sleep](https://theinner.online/#week)
 
 ## Get started
 

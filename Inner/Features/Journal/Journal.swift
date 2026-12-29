@@ -124,6 +124,22 @@ struct EntryDetail: View {
       if !j.prompt.isEmpty { Text(j.prompt).font(.headline) }
       Text(j.bodyText).font(.title3).lineSpacing(6).textSelection(.enabled)
       if let clip = j.audio { Player(file: s.folder.appending(path: clip.file)) }
+      if !j.draft && j.created < Date().midnight {
+        let russian = s.settings.lang == "ru"
+        let thenAndNow = russian
+          ? "Как вы себя чувствуете сейчас по сравнению с тем днём?"
+          : "How do you feel now compared with that day?"
+        let support = russian ? "Что вам помогло с тех пор?" : "What has helped you since then?"
+        DisclosureGroup(russian ? "Что изменилось?" : "What’s changed?") {
+          VStack(alignment: .leading, spacing: 12) {
+            Text(thenAndNow)
+            Text(support)
+            ComposeButton(
+              prompt: thenAndNow + "\n" + support, voice: false,
+              label: russian ? "Написать новую запись" : "Write a new entry")
+          }.padding(.top, 8)
+        }
+      }
       if !j.draft && !j.bodyText.isEmpty { Reflect(j: j) }
       Manual(source: j.id)
       Remove(s.t("Delete entry and dependent reports")) {
