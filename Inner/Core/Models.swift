@@ -55,17 +55,20 @@ import SwiftUI
   var values = [3, 3, 3, 3]
   var sleep = 7.0
   var contextNote: String?
+  var walked: Bool?
   init() {}
   var archive: [String: Any] {
     [
       "id": id.uuidString, "created": created.ISO8601Format(), "day": day, "values": values,
       "sleep": sleep, "contextNote": contextNote ?? "",
+      "walked": (walked as Any?) ?? NSNull(),
     ]
   }
 }
 @Model final class JournalEntry {
   var id = UUID()
   var created = Date()
+  var followUpTo: UUID?
   var bodyText = ""
   var prompt = ""
   var tags = [String]()
@@ -78,6 +81,7 @@ import SwiftUI
   var archive: [String: Any] {
     [
       "id": id.uuidString, "created": created.ISO8601Format(), "bodyText": bodyText,
+      "followUpTo": (followUpTo?.uuidString as Any?) ?? NSNull(),
       "prompt": prompt, "tags": tags, "mood": mood, "favorite": favorite, "draft": draft,
       "audio": audio?.archive ?? [:], "reflection": reflection?.archive ?? [:],
     ]

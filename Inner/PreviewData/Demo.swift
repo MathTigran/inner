@@ -30,6 +30,7 @@ extension Store {
       let c = DailyCheckIn()
       c.created = d
       c.day = d.key
+      c.walked = [1, 3, 5, 6].contains(index)
       c.values = [
         [4, 3, 2, 4, 3, 5, 4][index], min(5, [3, 2, 1, 3, 2, 4, 4][index] + i / 10),
         [2, 4, 5, 2, 3, 1, 2][index], 2 + i % 4,

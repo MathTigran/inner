@@ -38,6 +38,27 @@ final class Flows: XCTestCase {
     XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 5))
     app.buttons["Confirm"].tap()
   }
+  func testPrivateVentInDemo() {
+    app.launchArguments.append("-demo")
+    app.launch()
+    XCTAssertTrue(app.tabBars.buttons["Vent"].waitForExistence(timeout: 10))
+    app.tabBars.buttons["Vent"].tap()
+    let open = app.buttons["privateVent"].firstMatch
+    XCTAssertTrue(open.waitForExistence(timeout: 5))
+    open.tap()
+    let field = app.descendants(matching: .any)["privateVentText"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.tap()
+    field.typeText("A fictional moment")
+    let save = app.buttons["savePrivateVent"]
+    if !save.isHittable { app.swipeUp() }
+    save.tap()
+    XCTAssertTrue(app.tabBars.buttons["Journal"].waitForExistence(timeout: 5))
+    app.tabBars.buttons["Journal"].tap()
+    let entry = app.buttons.containing(NSPredicate(format: "label CONTAINS 'A fictional moment'")).firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 5))
+  }
+
   func testRecording() throws {
     try XCTSkipUnless(
       ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "Inner12",

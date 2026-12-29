@@ -18,6 +18,10 @@ extension Store {
   func remove(_ j: JournalEntry) {
     let file = j.audio?.file
     invalidate(j)
+    // Keep independently authored follow-ups when removing the original.
+    for child in db.all(JournalEntry.self) where child.followUpTo == j.id {
+      child.followUpTo = nil
+    }
     db.delete(j)
     do {
       try db.save()
@@ -89,6 +93,7 @@ struct Journal: View {
             HStack {
               Text(j.created, format: .dateTime.day().month().year().hour().minute())
               Spacer()
+              if j.followUpTo != nil { Image(systemName: "arrow.turn.down.right") }
               if j.draft { Text(s.t("Draft")) }
               if j.favorite { Image(systemName: "star.fill") }
               if j.audio != nil { Image(systemName: "waveform") }
@@ -118,28 +123,36 @@ struct EntryDetail: View {
   @Environment(\.dismiss) var dismiss
   @Bindable var j: JournalEntry
   @State private var edit = false
+  @State private var showChanges: Bool
+
+  init(j: JournalEntry, showChanges: Bool = false) {
+    self._j = Bindable(wrappedValue: j)
+    _showChanges = State(initialValue: showChanges)
+  }
+
   var body: some View {
     Page {
       Text(j.created, style: .date).font(.title2.bold())
-      if !j.prompt.isEmpty { Text(j.prompt).font(.headline) }
-      Text(j.bodyText).font(.title3).lineSpacing(6).textSelection(.enabled)
-      if let clip = j.audio { Player(file: s.folder.appending(path: clip.file)) }
-      if !j.draft && j.created < Date().midnight {
+      if !j.draft && j.followUpTo == nil && j.created < Date().midnight {
         let russian = s.settings.lang == "ru"
         let thenAndNow = russian
           ? "Как вы себя чувствуете сейчас по сравнению с тем днём?"
           : "How do you feel now compared with that day?"
         let support = russian ? "Что вам помогло с тех пор?" : "What has helped you since then?"
-        DisclosureGroup(russian ? "Что изменилось?" : "What’s changed?") {
+        DisclosureGroup(russian ? "Что изменилось?" : "What’s changed?", isExpanded: $showChanges) {
           VStack(alignment: .leading, spacing: 12) {
             Text(thenAndNow)
             Text(support)
             ComposeButton(
               prompt: thenAndNow + "\n" + support, voice: false,
-              label: russian ? "Написать новую запись" : "Write a new entry")
+              label: s.t("Add a follow-up"), followUpTo: j.id)
           }.padding(.top, 8)
         }
       }
+      if !j.prompt.isEmpty { Text(j.prompt).font(.headline) }
+      Text(j.bodyText).font(.title3).lineSpacing(6).textSelection(.enabled)
+      if let clip = j.audio { Player(file: s.folder.appending(path: clip.file)) }
+      if !j.draft { EntryThread(entry: j) }
       if !j.draft && !j.bodyText.isEmpty { Reflect(j: j) }
       Manual(source: j.id)
       Remove(s.t("Delete entry and dependent reports")) {
@@ -155,5 +168,55 @@ struct EntryDetail: View {
       }.accessibilityLabel(s.t("Favorites"))
       Button(s.t("Edit")) { edit = true }
     }.sheet(isPresented: $edit) { Composer(j: j) }
+  }
+}
+
+private struct EntryThread: View {
+  @Environment(Store.self) var s
+  @Query private var related: [JournalEntry]
+  private let showingOriginal: Bool
+
+  init(entry: JournalEntry) {
+    showingOriginal = entry.followUpTo != nil
+    if let parent = entry.followUpTo {
+      _related = Query(filter: #Predicate<JournalEntry> { $0.id == parent && !$0.draft })
+    } else {
+      let parent: UUID? = entry.id
+      _related = Query(
+        filter: #Predicate<JournalEntry> { $0.followUpTo == parent && !$0.draft },
+        sort: \.created)
+    }
+  }
+
+  var body: some View {
+    if !related.isEmpty {
+      VStack(alignment: .leading, spacing: 12) {
+        Text(s.t(showingOriginal ? "Original entry" : "Follow-ups")).font(.headline)
+        if !showingOriginal {
+          Text(s.settings.lang == "ru"
+            ? "Если удалить исходную запись, продолжения останутся в дневнике."
+            : "Deleting the original leaves the follow-ups in your journal.")
+            .font(.footnote).foregroundStyle(.secondary)
+        }
+        ForEach(related) { item in
+          if showingOriginal {
+            DisclosureGroup(s.date(item.created)) {
+              if !item.bodyText.isEmpty { Text(item.bodyText).textSelection(.enabled) }
+              if let clip = item.audio { Player(file: s.folder.appending(path: clip.file)) }
+            }
+          } else {
+            NavigationLink {
+              EntryDetail(j: item)
+            } label: {
+              VStack(alignment: .leading, spacing: 4) {
+                Text(s.date(item.created)).font(.caption)
+                Text(item.bodyText.isEmpty ? s.t("Voice note") : item.bodyText)
+                  .lineLimit(3).multilineTextAlignment(.leading)
+              }
+            }
+          }
+        }
+      }.tile(.mintWash)
+    }
   }
 }

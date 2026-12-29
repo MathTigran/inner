@@ -16,6 +16,16 @@ iOS 17+ &nbsp; · &nbsp; SwiftUI &nbsp; · &nbsp; SwiftData &nbsp; · &nbsp; Eng
 
 ---
 
+## Inner Pilot · MVP v2
+
+This test branch uses a separate app identifier so your original Inner journal stays separate. Open the included `Inner.xcodeproj` on a Mac with Xcode 16 or newer, select **Inner** and an iPhone simulator running iOS 17+, then press **⌘R**. Choose **Explore demo** for fictional data. The screenshots below show the earlier interface.
+
+1. Open **Vent → Vent in private**. Try a made-up note. Close and discard it, then repeat and save it. Only the saved entry should appear in **Journal**. Public discussion is disabled in the demo.
+2. On **Today**, select **What’s changed?** and add a follow-up. Open the original in **Journal** to see both. Removing the original keeps the follow-up as a separate entry.
+3. Edit today's check-in and set **Walk today?**. In **Insights**, compare energy scores for days with and without a walk. Skipped answers are excluded. Each group needs two days. This comparison cannot tell you what caused a change.
+
+**Test limits.** This branch needs a Mac build and device checks. Run **⌘U** for the test suite. Try microphone denial, playback, locking the phone and relaunching on a physical iPhone. The demo resets on exit. To check persistence, use **Get started** with fictional data. A private voice note uses a temporary protected audio file for up to five minutes of recording. If interrupted by a crash, the file may remain until the private note button next appears. A saved note is a regular journal entry. The optional public discussion in the full app is separate and requires an explicit connection.
+
 > Yesterday’s check-in looked tough. How are you feeling today? Has anything eased?
 
 Inner draws on recent entries and check-ins to ask a question that fits your day. Record a voice note, write a few lines, or dismiss the prompt and start wherever you like. At the end of the week, bring your observations together in a written reflection.
@@ -57,7 +67,7 @@ The weekend planner starts with a question. *How would you like to feel on Monda
 This early version requires a Mac with Xcode. You can try it in an iPhone simulator or install it on an iPhone running iOS 17 or later.
 
 ```bash
-git clone https://github.com/MathTigran/inner.git
+git clone --branch feature/mvp-v2 https://github.com/MathTigran/inner.git
 cd inner
 open Inner.xcodeproj
 ```

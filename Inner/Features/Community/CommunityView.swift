@@ -6,11 +6,27 @@ struct CommunityView: View {
   @State private var address = ""
   @State private var joined: URL?
 
+  private var privateSpace: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(store.settings.lang == "ru" ? "Можно просто выговориться" : "Get it off your chest")
+        .font(.title2.bold())
+      Text(store.settings.lang == "ru"
+        ? "Скажите вслух или напишите, что накопилось. Без советов и слушателей. В конце можно всё удалить или сохранить в дневнике."
+        : "Say it out loud or write it down. No advice, no audience. When you finish, discard it or save it to your journal.")
+      PrivateVentButton().primaryAction()
+    }.tile(.mintWash)
+  }
+
   var body: some View {
     Group {
       if store.demo {
-        ContentUnavailableView(store.t("Online discussion"), systemImage: "bubble.left.and.bubble.right",
-          description: Text(store.t("Open the private version of Inner to join the discussion.")))
+        Page {
+          privateSpace
+          Text(store.settings.lang == "ru"
+            ? "В демоверсии дневник временный. Обсуждение с другими людьми отключено."
+            : "Your demo journal is temporary. Public discussion is disabled in this demo.")
+            .font(.subheadline).foregroundStyle(.secondary)
+        }
       } else if let joined {
         CommunityDiscussion(base: joined, parent: nil)
           .toolbar {
@@ -20,6 +36,8 @@ struct CommunityView: View {
           }
       } else {
         Page {
+          privateSpace
+          Divider()
           VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "bubble.left.and.bubble.right").font(.largeTitle).foregroundStyle(Color.pine)
             Text(store.t("Online discussion")).font(.title2.bold())

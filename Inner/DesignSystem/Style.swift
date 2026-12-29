@@ -11,13 +11,13 @@ extension Color {
           blue: CGFloat(n & 255) / 255, alpha: 1)
       })
   }
-  static let paper = adaptive(0xF7F7F2, 0x111713)
+  static let paper = adaptive(0xFFFEFA, 0x111713)
   static let panel = adaptive(0xffffff, 0x1B241E)
-  static let ink = adaptive(0x202923, 0xF1F4F0)
-  static let pine = adaptive(0x527D65, 0xA0CEAE)
-  static let mintWash = adaptive(0xDFEDE3, 0x203F32)
-  static let lilac = adaptive(0xE9E5F5, 0x37324A)
-  static let apricot = adaptive(0xF7E5D6, 0x463429)
+  static let ink = adaptive(0x34322D, 0xF1F4F0)
+  static let pine = adaptive(0x395E4A, 0xA0CEAE)
+  static let mintWash = adaptive(0xECF2EA, 0x203F32)
+  static let lilac = adaptive(0xF4EEE5, 0x37324A)
+  static let apricot = adaptive(0xFAECDC, 0x463429)
 }
 extension View {
   func tile(_ color: Color = .panel) -> some View {

@@ -82,12 +82,14 @@ struct ComposeButton: View {
   var prompt = ""
   let voice: Bool
   let label: String
+  var followUpTo: UUID? = nil
   var onFinish: (() -> Void)? = nil
   @State private var draft: JournalEntry?
   var body: some View {
     Button {
       let j = JournalEntry()
       j.prompt = prompt
+      j.followUpTo = followUpTo
       j.mood = s.db.all(DailyCheckIn.self).first { $0.day == Date().key }?.values.first ?? 0
       s.db.insert(j)
       draft = j
@@ -480,5 +482,209 @@ extension Store {
       yesterdayMood: previous.first(where: { $0.mood > 0 })?.mood,
       relaxation: profile.relaxation, focusGoal: profile.goals.contains("Improve focus"),
       evening: now.hour >= 17)
+  }
+}
+
+// Separate from the public Vent community. Opening this sheet never inserts a draft.
+struct PrivateVentButton: View {
+  @Environment(Store.self) private var s
+  @State private var open = false
+
+  var body: some View {
+    Button { open = true } label: {
+      Label(s.settings.lang == "ru" ? "Выговориться для себя" : "Vent in private",
+            systemImage: "lock.bubble")
+        .frame(maxWidth: .infinity, minHeight: 44)
+    }
+    .accessibilityIdentifier("privateVent")
+    .onAppear { PrivateVentFiles.cleanUpOnce() }
+    .sheet(isPresented: $open) { PrivateVentSheet() }
+  }
+}
+
+private enum PrivateVentFiles {
+  static let directory = URL.temporaryDirectory.appending(path: "InnerPrivateVent", directoryHint: .isDirectory)
+
+  // A force quit may interrupt normal cleanup. Sweep once before any sheet opens.
+  private static let sweep: Void = { _ = try? FileManager.default.removeItem(at: directory) }()
+  static func cleanUpOnce() { _ = sweep }
+}
+
+private struct PrivateVentSheet: View {
+  @Environment(Store.self) private var s
+  @Environment(\.scenePhase) private var phase
+  @Environment(\.dismiss) private var dismiss
+  @State private var text = ""
+  @State private var audioURL: URL?
+  @State private var mic: AVAudioRecorder?
+  @State private var elapsed = 0.0
+  @State private var requesting = false
+  @State private var saved = false
+  @State private var confirmDiscard = false
+  @State private var confirmAudio = false
+  @State private var error = ""
+
+  private var ru: Bool { s.settings.lang == "ru" }
+  private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && audioURL == nil }
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        Section {
+          Text(ru
+            ? "Ничего не публикуется. Закройте заметку, чтобы удалить её, или сохраните её в дневнике."
+            : "Nothing is posted. Close the note to discard it or save it to your journal.")
+          TextField(s.t("Write your thoughts…"), text: $text, axis: .vertical)
+            .lineLimit(4...12).autocorrectionDisabled().accessibilityIdentifier("privateVentText")
+        }
+        Section {
+          if requesting {
+            ProgressView(s.t("Record"))
+          } else if let mic {
+            Button(action: stop) {
+              Label(s.t("Finish recording") + " · " + clock(elapsed), systemImage: "stop.circle")
+                .monospacedDigit()
+            }.task {
+              while !Task.isCancelled && mic.isRecording {
+                elapsed = mic.currentTime
+                try? await Task.sleep(for: .milliseconds(250))
+              }
+              if !Task.isCancelled && self.mic === mic { stop() }
+            }
+          } else if let audioURL {
+            Player(file: audioURL)
+            Button(ru ? "Удалить аудио" : "Remove audio", role: .destructive) { confirmAudio = true }
+              .confirmationDialog(ru ? "Удалить аудио?" : "Remove audio?", isPresented: $confirmAudio,
+                                  titleVisibility: .visible) {
+                Button(s.t("Delete"), role: .destructive) { discard(close: false) }
+              }
+          } else {
+            Button { requesting = true } label: {
+              Label(ru ? "Записать голос · до 5 минут" : "Record voice · up to 5 minutes", systemImage: "mic")
+            }
+          }
+        }
+        if !error.isEmpty { Text(error).foregroundStyle(.red) }
+        Button(ru ? "Сохранить в дневник" : "Save to journal", action: save)
+          .disabled(empty || requesting || mic != nil).accessibilityIdentifier("savePrivateVent")
+        if s.demo {
+          Text(ru ? "В демоверсии дневник временный." : "The demo journal is temporary.").font(.footnote)
+        }
+      }
+      .navigationTitle(ru ? "Только для себя" : "Vent in private")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(s.t("Close")) {
+            if empty { requesting = false; dismiss() } else { stop(); confirmDiscard = true }
+          }.confirmationDialog(ru ? "Удалить временную заметку?" : "Delete this temporary note?",
+                               isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(s.t("Delete"), role: .destructive) { discard(close: true) }
+            Button(s.t("Cancel"), role: .cancel) {}
+          }
+        }
+      }
+    }
+    .interactiveDismissDisabled(!empty || requesting)
+    .privacySensitive()
+    .overlay { if phase != .active { Color(uiColor: .systemBackground).ignoresSafeArea() } }
+    .task(id: requesting) { if requesting { await start() } }
+    .onChange(of: phase) { _, value in
+      if value == .background { requesting = false; stop() }
+    }
+    .onDisappear { requesting = false; stop(); try? removeAudio() }
+  }
+
+  // Recorder.begin requires an inserted JournalEntry and saves it immediately.
+  // Keep this recording outside the journal until the user explicitly opts in.
+  @MainActor private func start() async {
+    defer { requesting = false }
+    let allowed = await AVAudioApplication.requestRecordPermission()
+    guard !Task.isCancelled, requesting, phase != .background else { return }
+    guard allowed else {
+      error = ru ? "Разрешите доступ к микрофону в настройках или введите текст."
+        : "Allow microphone access in Settings or type instead."
+      return
+    }
+    let url = PrivateVentFiles.directory.appending(path: UUID().uuidString + ".m4a")
+    let session = AVAudioSession.sharedInstance()
+    do {
+      try FileManager.default.createDirectory(at: PrivateVentFiles.directory,
+        withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
+      try session.setCategory(.playAndRecord, mode: .default, options: .defaultToSpeaker)
+      try session.setActive(true)
+      let recorder = try AVAudioRecorder(url: url, settings: [
+        AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 22050,
+        AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 48000,
+      ])
+      guard recorder.prepareToRecord() else { throw CocoaError(.fileWriteUnknown) }
+      try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+      guard recorder.record(forDuration: 300) else { throw CocoaError(.fileWriteUnknown) }
+      error = ""
+      elapsed = 0
+      audioURL = url
+      mic = recorder
+    } catch {
+      try? FileManager.default.removeItem(at: url)
+      try? session.setActive(false)
+      error = s.t("Recording unavailable.")
+    }
+  }
+
+  private func stop() {
+    guard let mic else { return }
+    mic.stop()
+    self.mic = nil
+    try? AVAudioSession.sharedInstance().setActive(false)
+  }
+
+  private func removeAudio() throws {
+    guard let audioURL else { return }
+    do { try FileManager.default.removeItem(at: audioURL) }
+    catch let failure as CocoaError where failure.code == .fileNoSuchFile { /* Already purged. */ }
+    self.audioURL = nil
+  }
+
+  private func discard(close: Bool) {
+    stop()
+    do {
+      try removeAudio()
+      error = ""
+      if close { text = ""; dismiss() }
+    } catch {
+      self.error = ru ? "Не удалось удалить аудио. Повторите попытку." : "Could not delete audio. Try again."
+    }
+  }
+
+  private func save() {
+    guard !saved, !empty, !requesting, mic == nil else { return }
+    let context = ModelContext(s.container)
+    context.autosaveEnabled = false
+    var copy: URL?
+    do {
+      let entry = JournalEntry()
+      entry.bodyText = text
+      entry.draft = false
+      if let audioURL {
+        let clip = JournalAudio()
+        clip.duration = try AVAudioPlayer(contentsOf: audioURL).duration
+        guard clip.duration > 0 else { throw CocoaError(.fileReadCorruptFile) }
+        clip.file = clip.id.uuidString + ".m4a"
+        let target = s.folder.appending(path: clip.file)
+        try FileManager.default.copyItem(at: audioURL, to: target)
+        copy = target
+        entry.audio = clip
+      }
+      context.insert(entry)
+      try context.save()
+      saved = true
+      try? removeAudio()
+      text = ""
+      dismiss()
+    } catch {
+      context.rollback()
+      if let copy { try? FileManager.default.removeItem(at: copy) }
+      self.error = s.t("Could not save. Please retry.")
+    }
   }
 }

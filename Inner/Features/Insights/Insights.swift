@@ -30,6 +30,13 @@ extension Store {
       t("Journal entries") + " \(notes.count). " + t("Daily check-ins") + " \(checks.count).",
     ]
     if !checks.isEmpty { parts.append(stats) }
+    let walks = WalkSummary(checks)
+    if walks.canCompare {
+      let yes = t("Walk days") + " · " + average(walks.withWalk) + " (n = \(walks.withWalk.count))"
+      let no = t("Other days") + " · " + average(walks.withoutWalk) + " (n = \(walks.withoutWalk.count))"
+      parts.append([t("Walks and energy"), yes, no,
+                    t("Only explicit answers count. A difference does not prove a cause.")].joined(separator: "\n"))
+    }
     if !moments.isEmpty { parts.append(t("Moments in your words") + "\n" + moments) }
     if !tags.isEmpty { parts.append(t("Recurring topics") + " · " + tags.joined(separator: ", ")) }
     if let best, let low, best.values[1] != low.values[1] {
@@ -106,6 +113,7 @@ struct Insights: View {
               .foregroundStyle(Color.pine).cornerRadius(5)
           }.frame(height: 145)
         }.tile()
+        WalkCard(checks: checks, period: days)
       }
       let annotated = checks.filter { $0.contextNote != nil }
       if !annotated.isEmpty {
@@ -137,6 +145,7 @@ struct Insights: View {
         Label(s.t("My User Manual"), systemImage: "person.text.rectangle").font(.headline)
       }
       Text(s.t("Weekly reflection")).font(.title.bold())
+      Text(s.t("Reports always cover the last seven days.")).font(.footnote).foregroundStyle(.secondary)
       Button(s.t("Generate weekly report")) { s.makeWeek(end: Date()) }
         .primaryAction().disabled(
           !all.contains { $0.created >= Date().midnight.adding(days: -6) }
@@ -152,5 +161,71 @@ struct Insights: View {
         }
       }
     }.navigationTitle(s.t("Insights"))
+  }
+}
+
+// A skipped walk question is unknown, never a "no". DailyCheckIn.day is unique.
+struct WalkSummary {
+  let withWalk: [Int]
+  let withoutWalk: [Int]
+  var canCompare: Bool { withWalk.count >= 2 && withoutWalk.count >= 2 }
+
+  init(_ checks: [DailyCheckIn]) {
+    var yes = [Int]()
+    var no = [Int]()
+    for check in checks {
+      guard let walked = check.walked, check.values.indices.contains(1),
+            (1...5).contains(check.values[1]) else { continue }
+      if walked { yes.append(check.values[1]) } else { no.append(check.values[1]) }
+    }
+    withWalk = yes
+    withoutWalk = no
+  }
+}
+
+private struct WalkCard: View {
+  @Environment(Store.self) var s
+  let checks: [DailyCheckIn]
+  let period: Int
+
+  private func stat(_ label: String, _ scores: [Int]) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(s.t(label)).font(.subheadline)
+      Text(average(scores) + " / 5").font(.title2.bold()).foregroundStyle(Color.pine)
+      Text(s.t("Days") + " · \(scores.count)").font(.caption).foregroundStyle(.secondary)
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  var body: some View {
+    let stats = WalkSummary(checks)
+    VStack(alignment: .leading, spacing: 14) {
+      Label(s.t("Walks and energy"), systemImage: "figure.walk").font(.headline)
+      if period == 7 {
+        Chart(checks.filter { $0.values.indices.contains(1) }) { check in
+          BarMark(x: .value(s.t("Date"), check.created, unit: .day),
+                  y: .value(s.t("Energy"), check.values[1]))
+            .foregroundStyle(check.walked == true ? Color.pine : Color.secondary.opacity(0.5))
+            .cornerRadius(4)
+        }
+        .chartXScale(domain: Date().midnight.adding(days: -6)...Date().midnight.adding(days: 1))
+        .chartYScale(domain: 0...5)
+        .frame(height: 126)
+        Text(s.t("Green bars mark days with a walk.")).font(.caption).foregroundStyle(.secondary)
+      }
+      if stats.canCompare {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], alignment: .leading, spacing: 12) {
+          stat("Walk days", stats.withWalk)
+          stat("Other days", stats.withoutWalk)
+        }
+        Text(s.t("Only explicit answers count. A difference does not prove a cause."))
+          .font(.footnote).foregroundStyle(.secondary)
+      } else {
+        Text(s.t("Mark at least two days with a walk and two without in Today."))
+          .font(.subheadline)
+        Text(s.t("Walk days") + " · \(stats.withWalk.count)     " +
+             s.t("Other days") + " · \(stats.withoutWalk.count)")
+          .font(.footnote).foregroundStyle(.secondary)
+      }
+    }.tile(.mintWash).accessibilityIdentifier("walkSummary")
   }
 }

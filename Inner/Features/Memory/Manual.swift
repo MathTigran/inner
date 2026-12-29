@@ -65,16 +65,32 @@ struct MemoryRow: View {
     }.tile()
   }
 }
+extension JournalEntry {
+  // The seven complete calendar days before today, including voice-only entries.
+  static func recentForReview(in entries: [JournalEntry], now: Date) -> JournalEntry? {
+    let end = now.midnight
+    let start = end.adding(days: -7)
+    let answered = Set(entries.filter { !$0.draft }.compactMap(\.followUpTo))
+    return entries.lazy.filter {
+      !$0.draft && $0.followUpTo == nil && !answered.contains($0.id)
+        && $0.created >= start && $0.created < end
+    }
+      .max { $0.created < $1.created }
+  }
+}
+
 struct Suggestion: View {
   @Environment(Store.self) var s
   @Query(sort: \JournalEntry.created, order: .reverse) var entries: [JournalEntry]
   @Query var checks: [DailyCheckIn]
   @Query var experiments: [BehavioralExperiment]
   @Query var memories: [PersonalMemory]
+  @State private var reviewHiddenOn = ""
   init() {
     let earliest = Date().midnight.adding(days: -6)
+    let reviewStart = earliest.adding(days: -1)
     _entries = Query(
-      filter: #Predicate<JournalEntry> { $0.created >= earliest && !$0.draft }, sort: \.created,
+      filter: #Predicate<JournalEntry> { $0.created >= reviewStart && !$0.draft }, sort: \.created,
       order: .reverse)
     _checks = Query(filter: #Predicate<DailyCheckIn> { $0.created >= earliest })
   }
@@ -132,6 +148,25 @@ struct Suggestion: View {
           } label: {
             Image(systemName: "ellipsis.circle").font(.title2).frame(width: 44, height: 44)
           }.accessibilityLabel(s.t("More"))
+        }
+        if reviewHiddenOn != today.key,
+           let entry = JournalEntry.recentForReview(in: entries, now: today) {
+          let russian = s.settings.lang == "ru"
+          Divider()
+          HStack {
+            NavigationLink {
+              EntryDetail(j: entry, showChanges: true)
+            } label: {
+              VStack(alignment: .leading, spacing: 4) {
+                Text(russian ? "Что изменилось?" : "What’s changed?").font(.headline)
+                Text((russian ? "Вернуться к записи · " : "Revisit entry · ") + s.date(entry.created))
+                  .font(.subheadline)
+              }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }.accessibilityIdentifier("revisitEntry")
+            Button { reviewHiddenOn = today.key } label: {
+              Image(systemName: "xmark").frame(width: 44, height: 44)
+            }.accessibilityLabel(russian ? "Скрыть предложение вернуться к записи" : "Hide entry reminder")
+          }
         }
       }.tile(.lilac)
     }

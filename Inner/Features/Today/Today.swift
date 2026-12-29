@@ -30,6 +30,7 @@ struct Today: View {
         Text(greeting).font(.largeTitle.bold()).foregroundStyle(Color.ink)
       }
       ReflectionHero()
+      PrivateVentButton()
       Button {
         show = true
       } label: {
@@ -47,6 +48,10 @@ struct Today: View {
                   Text("\(c.values[i])").font(.title2.bold()).foregroundStyle(Color.pine)
                 }
               }
+            }
+            if let walked = c.walked {
+              Label(s.t(walked ? "Went for a walk" : "No walk today"),
+                    systemImage: walked ? "figure.walk" : "minus.circle").font(.subheadline)
             }
             if let note = c.contextNote {
               Text(note).font(.subheadline).multilineTextAlignment(.leading).lineLimit(2)
@@ -91,6 +96,8 @@ struct CheckForm: View {
   @State private var values = [3, 3, 3, 3]
   @State private var sleep = 7.0
   @State private var contextNote = ""
+  @State private var walked: Bool?
+  @State private var saveFailed = false
   var body: some View {
     NavigationStack {
       Page {
@@ -115,21 +122,41 @@ struct CheckForm: View {
           Text(s.t("Sleep") + " · " + sleep.formatted() + " " + s.t("hours"))
         }
         VStack(alignment: .leading, spacing: 8) {
+          Text(s.t("Walk today?")).font(.headline)
+          Picker(s.t("Walk today?"), selection: $walked) {
+            Text(s.t("Skip")).tag(nil as Bool?)
+            Text(s.t("Yes")).tag(true as Bool?)
+            Text(s.t("No")).tag(false as Bool?)
+          }.pickerStyle(.segmented).accessibilityIdentifier("walkChoice")
+          Text(s.t("Compare your energy on days with and without a walk in Insights."))
+            .font(.footnote).foregroundStyle(.secondary)
+        }.tile(.mintWash)
+        VStack(alignment: .leading, spacing: 8) {
           Text(s.t("What happened?")).font(.headline)
           TextField(s.t("Optional · A moment that stood out"), text: $contextNote, axis: .vertical)
             .lineLimit(2...6).accessibilityIdentifier("checkNote")
         }.tile()
       }.navigationTitle(s.t("Daily check-in")).toolbar {
         Button(s.t("Save")) {
-          let c = s.db.all(DailyCheckIn.self).first { $0.day == Date().key } ?? DailyCheckIn()
-          c.day = Date().key
+          let day = Date().key
+          let current = s.db.all(DailyCheckIn.self).first { $0.day == day }
+          let c = current ?? DailyCheckIn()
+          let previous = (c.values, c.sleep, c.walked, c.contextNote)
+          c.day = day
           c.values = values
           c.sleep = sleep
+          c.walked = walked
           let note = contextNote.trimmingCharacters(in: .whitespacesAndNewlines)
           c.contextNote = note.isEmpty ? nil : note
           if c.modelContext == nil { s.db.insert(c) }
-          s.save()
-          dismiss()
+          do {
+            try s.db.save()
+            dismiss()
+          } catch {
+            if current == nil { s.db.delete(c) }
+            else { (c.values, c.sleep, c.walked, c.contextNote) = previous }
+            saveFailed = true
+          }
         }.accessibilityIdentifier("saveCheck")
       }
     }.onAppear {
@@ -137,8 +164,12 @@ struct CheckForm: View {
         values = c.values
         sleep = c.sleep
         contextNote = c.contextNote ?? ""
+        walked = c.walked
       }
     }.sensoryFeedback(.selection, trigger: values)
+      .alert(s.t("Could not save. Please retry."), isPresented: $saveFailed) {
+        Button("OK") {}
+      }
   }
 }
 struct ReflectionHero: View {
