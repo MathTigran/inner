@@ -82,6 +82,7 @@ struct ComposeButton: View {
   var prompt = ""
   let voice: Bool
   let label: String
+  var onFinish: (() -> Void)? = nil
   @State private var draft: JournalEntry?
   var body: some View {
     Button {
@@ -103,7 +104,7 @@ struct ComposeButton: View {
     }.accessibilityLabel(voice ? s.t("Record") : label).accessibilityIdentifier(
       voice ? "record" : "write"
     )
-    .sheet(item: $draft) { Composer(j: $0, voice: voice) }
+    .sheet(item: $draft, onDismiss: onFinish) { Composer(j: $0, voice: voice) }
   }
 }
 struct Composer: View {

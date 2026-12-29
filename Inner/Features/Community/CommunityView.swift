@@ -54,16 +54,29 @@ private struct CommunityDiscussion: View {
   @State private var loading = false
   @State private var composing = false
   @State private var draft = ""
+  @State private var preference = ReplyPreference.discussion
   @State private var status = ""
   @State private var reportTarget: CommunityPost?
   @State private var reporting = false
+
+  private func postBody(_ post: CommunityPost) -> some View {
+    let content = ReplyPreference.split(post.text)
+    return VStack(alignment: .leading, spacing: 8) {
+      if content.preference != .discussion {
+        Label(store.t(content.preference.rawValue),
+          systemImage: content.preference == .listen ? "ear" : "lightbulb")
+          .font(.subheadline.bold()).foregroundStyle(Color.pine)
+      }
+      Text(content.body).foregroundStyle(Color.ink)
+    }
+  }
 
   private var api: CommunityAPI { CommunityAPI(base: base) }
 
   var body: some View {
     Page {
       if let parent {
-        Text(parent.text).font(.title3).tile(.mintWash)
+        postBody(parent).font(.title3).tile(.mintWash)
         Text(store.t("Replies")).font(.headline)
       }
       Button(store.t(parent == nil ? "New post" : "Reply")) {
@@ -100,7 +113,7 @@ private struct CommunityDiscussion: View {
               CommunityDiscussion(base: base, parent: post).navigationTitle(store.t("Replies"))
             } label: {
               VStack(alignment: .leading, spacing: 10) {
-                Text(post.text).foregroundStyle(Color.ink)
+                postBody(post)
                 Label(store.t("Replies"), systemImage: "bubble.left").font(.subheadline)
               }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
             }
@@ -114,7 +127,7 @@ private struct CommunityDiscussion: View {
     .task { await refresh() }
     .refreshable { await refresh() }
     .sheet(isPresented: $composing) {
-      CommunityComposer(api: api, parent: parent?.id, draft: $draft) {
+      CommunityComposer(api: api, parent: parent, draft: $draft, preference: $preference) {
         composing = false
         Task { await refresh() }
       }
@@ -156,33 +169,61 @@ private struct CommunityComposer: View {
   @Environment(Store.self) private var store
   @Environment(\.dismiss) private var dismiss
   let api: CommunityAPI
-  let parent: String?
+  let parent: CommunityPost?
   @Binding var draft: String
+  @Binding var preference: ReplyPreference
   let didPublish: () -> Void
   @State private var publishing = false
   @State private var failed = false
 
+  private var message: String {
+    let choice: ReplyPreference = parent == nil ? preference : .discussion
+    return choice.message(draft, title: store.t(choice.rawValue))
+  }
+
+  private var canPublish: Bool {
+    !publishing && !message.isEmpty && message.unicodeScalars.count <= 2000
+  }
+
   var body: some View {
     NavigationStack {
       Form {
+        if let parent {
+          let request = ReplyPreference.split(parent.text).preference
+          if request != .discussion {
+            Section(store.t(request.rawValue)) { Text(store.t(request.hint)) }
+          }
+        } else {
+          Section {
+            Picker(store.t("What kind of replies would you like?"), selection: $preference) {
+              ForEach(ReplyPreference.allCases, id: \.self) { choice in
+                Text(store.t(choice.rawValue)).tag(choice)
+              }
+            }.pickerStyle(.inline).disabled(publishing)
+          } footer: {
+            if preference != .discussion {
+              Text(store.t("Your choice appears above your public post. It does not restrict replies."))
+            }
+          }
+        }
         Section(store.t(parent == nil ? "What happened?" : "Write a reply")) {
           TextEditor(text: $draft).frame(minHeight: 140).disabled(publishing)
-          Text("\(draft.count) / 2000").font(.caption).foregroundStyle(.secondary)
+          Text("\(message.unicodeScalars.count) / 2000").font(.caption).foregroundStyle(.secondary)
         }
         if failed { Text(store.t("Could not publish. Your draft is here.")) }
         Button(store.t("Publish anonymously")) {
-          guard !publishing else { return }
+          guard canPublish else { return }
           publishing = true
           Task {
             defer { publishing = false }
             do {
-              try await api.publish(text: draft.trimmingCharacters(in: .whitespacesAndNewlines),
-                intent: "discussion", parent: parent)
+              try await api.publish(text: message, intent: "discussion", parent: parent?.id)
               draft = ""
+              preference = .discussion
               didPublish()
             } catch { failed = true }
           }
-        }.disabled(publishing || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.count > 2000)
+        }.disabled(!canPublish)
         if publishing { ProgressView() }
       }
       .navigationTitle(store.t(parent == nil ? "New post" : "Reply"))

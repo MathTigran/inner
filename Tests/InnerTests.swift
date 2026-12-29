@@ -4,6 +4,28 @@ import XCTest
 @testable import Inner
 
 final class InnerTests: XCTestCase {
+  func testReplyPreferenceInBothLanguages() {
+    for (title, choice) in [
+      ("Just venting", ReplyPreference.listen), ("Просто выговориться", ReplyPreference.listen),
+      ("Advice welcome", ReplyPreference.advice), ("Буду рад совету", ReplyPreference.advice),
+    ] {
+      let text = choice.message("  A hard day. 🌧  ", title: title)
+      XCTAssertEqual(text, "[\(title)]\n\nA hard day. 🌧")
+      let parsed = ReplyPreference.split(text)
+      XCTAssertEqual(parsed.preference, choice)
+      XCTAssertEqual(parsed.body, "A hard day. 🌧")
+      XCTAssertTrue(choice.message(" \n ", title: title).isEmpty)
+    }
+  }
+
+  func testOrdinaryDiscussionHasNoAutomaticHeading() {
+    for text in ["A normal post", "[Unknown]\n\nMessage", "[Just venting]", "[Advice welcome] This is a quote"] {
+      XCTAssertEqual(ReplyPreference.discussion.message(text, title: "Open discussion"), text)
+      XCTAssertEqual(ReplyPreference.split(text).preference, .discussion)
+      XCTAssertEqual(ReplyPreference.split(text).body, text)
+    }
+  }
+
   func testTranscriptPreservesNotes() {
     let transcript = "Сегодня хороший день."
     let combined = TranscriptMerge.append(transcript, to: "Morning")
