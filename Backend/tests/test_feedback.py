@@ -21,6 +21,16 @@ class FeedbackTests(unittest.TestCase):
         self.client = TestClient(app).__enter__()
         self.addCleanup(self.client.__exit__, None, None, None)
 
+    def test_interest_is_separate_and_private(self):
+        path = "/api/feedback/pilot"
+        for email in ["alex@example.test","Alex@example.test"]:
+            self.assertEqual(self.client.post(path,json={"email":email}).status_code,201)
+        self.assertEqual(self.client.get(path).status_code,405)
+        self.assertEqual(self.client.post(path,json={"email":"bad"}).status_code,422)
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM interest").fetchone()[0],1)
+            self.assertEqual(db.execute("SELECT count(*) FROM feedback").fetchone()[0],0)
+
     def test_submit_private_feedback(self):
         payload = {"need": " Offline prompts ", "price": "4-7", "website": ""}
         self.assertEqual(self.client.post("/api/feedback", json=payload).status_code, 201)

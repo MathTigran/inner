@@ -3,6 +3,7 @@ services:
   web:
     image: caddy:2-alpine
     restart: unless-stopped
+    networks: [default, discussion]
     ports:
       - "80:80"
       - "443:443"
@@ -11,7 +12,7 @@ services:
       - ./docs:/srv:ro
       - certificates:/data
       - caddy_config:/config
-    depends_on: [feedback]
+    depends_on: [feedback, community]
   feedback:
     build: .
     restart: unless-stopped
@@ -19,7 +20,20 @@ services:
       FEEDBACK_DB: /data/feedback.sqlite
     volumes:
       - responses:/data
+  community:
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "community:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    networks: [discussion]
+    environment:
+      COMMUNITY_DB: /data/community.sqlite
+    volumes:
+      - discussions:/data
+networks:
+  discussion:
+    internal: true
 volumes:
+  discussions:
   certificates:
   caddy_config:
   responses:

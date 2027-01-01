@@ -16,3 +16,4 @@ Screenshots/Podcast.png
 .env.*
 !.env.example
 /Launch/
+/.inner-pilot/

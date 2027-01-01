@@ -3,7 +3,7 @@ function createInnerFeedback() {
   const savedId = settings.getProperty('innerFeedbackId');
   const form = savedId
     ? FormApp.openById(savedId)
-    : FormApp.create('Help shape Inner', false);
+    : FormApp.create('Help shape theinner', false);
 
   if (!savedId) settings.setProperty('innerFeedbackId', form.getId());
   if (!settings.getProperty('innerFeedbackReady')) {
@@ -11,8 +11,8 @@ function createInnerFeedback() {
     // Rebuild only an unfinished draft created by this script.
     while (form.getItems().length) form.deleteItem(0);
     form.setDescription(
-      'Inner is a private journal for iPhone. What would make it useful to you? ' +
-      'This takes about two minutes, even if you have never tried Inner. ' +
+      'theinner is a private journal for iPhone. What would make it useful to you? ' +
+      'This takes about two minutes, even if you have never tried theinner. ' +
       'The form does not collect email addresses. Please leave out names, health details and journal entries.'
     );
     form.setCollectEmail(false);
@@ -50,12 +50,12 @@ function createInnerFeedback() {
       .setValidation(FormApp.createCheckboxValidation().requireSelectAtMost(3).build())
       .setRequired(true);
 
-    single('If Inner met your needs, how would you prefer to pay?', [
+    single('If theinner met your needs, how would you prefer to pay?', [
       'I would only use a free version', 'One-time purchase', 'Monthly subscription',
       'Annual subscription', 'No preference', 'I would not use this app'
     ]);
 
-    single('What is the most you would pay per month for Inner in US dollars?', [
+    single('What is the most you would pay per month for theinner in US dollars?', [
       '$0', '$1–2', '$3–5', '$6–9', '$10–14', '$15 or more', 'I’m not sure yet'
     ]).setHelpText('Choose $0 if you would not subscribe.');
 
@@ -64,7 +64,7 @@ function createInnerFeedback() {
       .setHelpText('Optional. Please include the currency.');
 
     form.addParagraphTextItem()
-      .setTitle('What’s missing, or what might stop you from using Inner?')
+      .setTitle('What’s missing, or what might stop you from using theinner?')
       .setHelpText('Optional. A short answer is fine.');
 
     form.setPublished(true);

@@ -1,4 +1,5 @@
 import LocalAuthentication
+import UserNotifications
 import SwiftData
 import SwiftUI
 
@@ -10,7 +11,10 @@ import SwiftUI
   let demo: Bool
   let folder: URL
   let transcription: any TranscriptionService
+  var lastJournalSave: UUID?
   var message: String?
+  var interruptedCapture: InterruptedCapture?
+  var locking = false
   var switchMode: (Bool) -> Void = { _ in }
   var locale: Locale { Locale(identifier: settings.lang == "ru" ? "ru_RU" : "en_US") }
   func t(_ key: String) -> String {
@@ -22,12 +26,20 @@ import SwiftUI
   func date(_ d: Date) -> String { d.formatted(.dateTime.weekday().month().day().locale(locale)) }
   func save() { do { try db.save() } catch { message = t("Could not save. Please retry.") } }
   init(demo: Bool = false, temporary: Bool = false,
-       transcription: any TranscriptionService = TinyASRService()) throws {
-    self.transcription = demo ? TinyASRService() : transcription
+       transcription: any TranscriptionService = LocalTranscriber()) throws {
+    self.transcription = demo ? LocalTranscriber() : transcription
     self.demo = demo
-    let memory = demo || temporary
+    // Only UI tests can request a private, persistent fixture across process launches.
+    var fixture: UUID?
+    #if DEBUG
+    if temporary && !demo, let id = ProcessInfo.processInfo.environment["INNER_FIXTURE"] {
+      fixture = UUID(uuidString: id)
+    }
+    #endif
+    let memory = demo || (temporary && fixture == nil)
+    let storage = fixture.map { "Test-" + $0.uuidString } ?? (demo ? "Sample" : temporary ? "Test" : "Private")
     let dir = URL.applicationSupportDirectory.appending(
-      path: demo ? "Sample" : temporary ? "Test" : "Private")
+      path: storage)
     folder = dir
     let fm = FileManager.default
     if memory && fm.fileExists(atPath: dir.path) { try fm.removeItem(at: dir) }
@@ -60,10 +72,27 @@ import SwiftUI
     if p.modelContext == nil { context.insert(p) }
     if a.modelContext == nil { context.insert(a) }
     if demo { seed() }
+    #if DEBUG
+    if fixture != nil, ProcessInfo.processInfo.environment["INNER_SIX_WRITING_DAYS"] == "1",
+       try context.fetchCount(FetchDescriptor<JournalEntry>()) == 0 {
+      for offset in 1...6 {
+        let entry = JournalEntry()
+        entry.created = Date().midnight.adding(days: -offset)
+        entry.bodyText = "Garden"
+        entry.draft = false
+        context.insert(entry)
+      }
+    }
+    #endif
     try context.save()
   }
 }
 @main struct InnerApp: App {
+  init() {
+    BackupFile.sweepInterruptedTransfers()
+    PrivateVentFiles.cleanUpOnce()
+    UNUserNotificationCenter.current().delegate = DecisionNotification.shared
+  }
   var body: some Scene { WindowGroup { Root() } }
 }
 struct Root: View {
@@ -91,9 +120,9 @@ struct Root: View {
     busy = true
     Task {
       let ok = try? await LAContext().evaluatePolicy(
-        .deviceOwnerAuthentication, localizedReason: store?.t("Unlock Inner") ?? "Inner")
+        .deviceOwnerAuthentication, localizedReason: store?.t("Unlock theinner") ?? "theinner")
       busy = false
-      if ok == true { locked = false }
+      if ok == true && phase != .background { store?.locking = false; locked = false }
     }
   }
   var body: some View {
@@ -108,11 +137,9 @@ struct Root: View {
             ).background(Color.apricot)
           }
           if locked {
-            Button(s.t("Unlock Inner"), action: unlock).primaryAction().onAppear { unlock() }
-          } else if s.profile.ready {
-            Tabs()
+            Button(s.t("Unlock theinner"), action: unlock).primaryAction().onAppear { unlock() }
           } else {
-            Welcome()
+            Tabs()
           }
         }
         .environment(s).environment(\.locale, s.locale).modelContainer(s.container).id(
@@ -129,32 +156,61 @@ struct Root: View {
     }.tint(.pine)
       .onChange(of: phase) { _, value in
         if value == .background {
+          store?.lastJournalSave = nil
           store?.save()
-          if store?.settings.lock == true { locked = true }
+          if store?.settings.lock == true { store?.locking = true; locked = true }
         }
       }
       .privacySensitive()
       .overlay {
-        if phase != .active && store?.settings.lock == true {
+        if phase != .active {
           Color.paper.ignoresSafeArea().overlay(Image(systemName: "lock").font(.largeTitle))
         }
       }
   }
 }
 struct Tabs: View {
+  private enum Tab: Hashable { case journal, discover, capture, experiments, feed }
+  @State private var activeTab: Tab = .capture
   @Environment(Store.self) var s
-  @State private var selection = 0
+  @State private var route = DecisionNotification.route
+  @State private var selected: JournalEntry?
+  @State private var restored: InterruptedCapture?
+  private func openReminder() {
+    guard let id = route.id, !s.demo, restored == nil, s.interruptedCapture == nil else { return }
+    route.id = nil
+    let fetch = FetchDescriptor<JournalEntry>(predicate: #Predicate { $0.id == id })
+    if let item = try? s.db.fetch(fetch).first, item.isDecision, item.completedOn == nil, item.pausedOn == nil { selected = item }
+  }
   var body: some View {
-    TabView(selection: $selection) {
-      NavigationStack { Today() }.tabItem { Label(s.t("Today"), systemImage: "sun.max") }.tag(0)
-      NavigationStack { Journal() }.tabItem { Label(s.t("Journal"), systemImage: "book.closed") }
-        .tag(1)
-      NavigationStack { Insights() }.tabItem {
-        Label(s.t("Insights"), systemImage: "chart.xyaxis.line")
-      }.tag(2)
-      NavigationStack { Library() }.tabItem { Label(s.t("Library"), systemImage: "books.vertical") }
-        .tag(3)
-      NavigationStack { CommunityView() }.tabItem { Label(s.t("Vent"), systemImage: "bubble.left.and.bubble.right") }.tag(4)
-    }.onAppear { selection = Int(ProcessInfo.processInfo.environment["INNER_TAB"] ?? "") ?? 0 }
+    TabView(selection: $activeTab) {
+      NavigationStack { Journal() }
+        .tabItem { Label(s.t("Journal"), systemImage: "book.closed") }.tag(Tab.journal)
+      NavigationStack { DiscoverView() }
+        .tabItem { Label(s.t("Discover"), systemImage: "chart.xyaxis.line") }.tag(Tab.discover)
+      NavigationStack {
+        if s.profile.ready { Today() } else { Welcome() }
+      }.tabItem { Label(s.t("Capture"), systemImage: "square.and.pencil") }.tag(Tab.capture)
+      NavigationStack { DecisionList() }
+        .tabItem { Label(s.t("Experiments"), systemImage: "leaf") }.tag(Tab.experiments)
+      if s.settings.hideFeed != true {
+        NavigationStack { CommunityView() }
+          .tabItem { Label(s.t("Feed"), systemImage: "bubble.left.and.bubble.right") }.tag(Tab.feed)
+      }
+    }.onAppear {
+      if let draft = s.interruptedCapture {
+        restored = draft
+        s.interruptedCapture = nil
+      } else { openReminder() }
+    }.onChange(of: route.id) { _, _ in openReminder() }
+    .sheet(item: $restored, onDismiss: openReminder) { draft in
+      PrivateVentSheet(parent: draft.parent, asDecision: draft.direct, restoring: draft)
+    }.sheet(item: $selected) { item in
+      NavigationStack {
+        EntryDetail(j: item).toolbar {
+          ToolbarItem(placement: .cancellationAction) { Button(s.t("Close")) { selected = nil } }
+        }
+      }
+    }
   }
 }

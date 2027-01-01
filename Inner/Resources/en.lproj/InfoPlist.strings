@@ -1,2 +1,5 @@
 "NSMicrophoneUsageDescription" = "Record voice journal entries.";
 "NSFaceIDUsageDescription" = "Unlock your private journal.";
+
+"NSSpeechRecognitionUsageDescription" = "Transcribe your journal recordings only on this iPhone when you request it.";
+"NSHealthShareUsageDescription" = "Read your sleep duration only when you choose to import it into a daily check-in.";

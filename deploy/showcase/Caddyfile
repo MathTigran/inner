@@ -1,6 +1,16 @@
 theinner.online {
     encode gzip
-    handle /api/feedback {
+    handle_path /api/community/* {
+        request_body {
+            max_size 32KB
+        }
+        reverse_proxy community:8000 {
+            header_up -Cookie
+            header_up -Authorization
+        }
+    }
+    @forms path /api/feedback /api/feedback/pilot
+    handle @forms {
         request_body {
             max_size 16KB
         }

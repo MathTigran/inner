@@ -26,8 +26,8 @@ struct Preferences: View {
       markdown = md
       if md {
         let text = s.db.all(JournalEntry.self).sorted { $0.created > $1.created }.map {
-          "## " + $0.created.ISO8601Format() + "\n\n" + $0.prompt + "\n\n" + $0.bodyText + "\n\n"
-            + $0.tags.joined(separator: ", ")
+          "## " + $0.created.ISO8601Format() + "\n\n" + ($0.goalTitle.map { $0 + "\n\n" } ?? "") + $0.prompt + "\n\n" + $0.bodyText + "\n\n"
+            + $0.tags.joined(separator: ", ") + "\n\n" + s.decisionMarkdown($0)
         }.joined(separator: "\n\n")
         document = Archive(Data(text.utf8))
       } else {
@@ -48,7 +48,7 @@ struct Preferences: View {
           return
         }
         let message = UNMutableNotificationContent()
-        message.title = "Inner"
+        message.title = "theinner"
         message.body = s.t("Weekly reflection")
         let trigger = UNCalendarNotificationTrigger(
           dateMatching: DateComponents(hour: 18, weekday: 1), repeats: true)
@@ -63,12 +63,17 @@ struct Preferences: View {
     do {
       let fm = FileManager.default
       for url in try fm.contentsOfDirectory(at: s.folder, includingPropertiesForKeys: nil)
-      where ["m4a", "caf"].contains(url.pathExtension) { try fm.removeItem(at: url) }
+      where ["m4a", "caf", "jpg"].contains(url.pathExtension) { try fm.removeItem(at: url) }
+      if fm.fileExists(atPath: PrivateVentFiles.directory.path) {
+        try fm.removeItem(at: PrivateVentFiles.directory)
+      }
       try Credential.set("")
       let center = UNUserNotificationCenter.current()
       center.removeAllPendingNotificationRequests()
       center.removeAllDeliveredNotifications()
       try s.db.erase()
+      UserDefaults.standard.removeObject(forKey:"StoryVoiceRU")
+      UserDefaults.standard.removeObject(forKey:"StoryVoiceEN")
       s.switchMode(false)
     } catch { self.error = true }
   }
@@ -79,13 +84,30 @@ struct Preferences: View {
       Section {
         ProfileFields()
         NavigationLink(s.t("My goals")) { Page { Choices(items: goals, selection: $p.goals) } }
-        NavigationLink(s.t("My User Manual")) { Page { Manual() } }
+        NavigationLink(s.t("My User Manual")) { UserManualView() }
         Picker(s.t("Appearance"), selection: $a.theme) {
           Text(s.t("System")).tag(0)
           Text(s.t("Light")).tag(1)
           Text(s.t("Dark")).tag(2)
         }
         Toggle(s.t("Keep original audio"), isOn: $a.retain)
+      }
+      Section {
+        Toggle(s.t("Suggest similar entries after saving"), isOn: Binding(get: { a.suggestPast == true }, set: {
+          a.suggestPast = $0
+          s.save()
+        }))
+        Text(s.t("Only on this iPhone. Past text stays hidden until you open it.")).font(.footnote)
+        Toggle(s.t("Show public feed"), isOn: Binding(get: { a.hideFeed != true }, set: {
+          a.hideFeed = !$0
+          s.save()
+        }))
+        Toggle(s.t("Use on-device AI for questions"), isOn: Binding(get: { a.useModel == true }, set: {
+          a.useModel = $0
+          s.save()
+        }))
+      } footer: {
+        Text(s.t("When available, AI can choose a question from rating counts. Off by default. Your entries stay on this iPhone."))
       }
       if !s.demo {
         Section {
@@ -98,7 +120,7 @@ struct Preferences: View {
                 Task {
                   do {
                     if try await LAContext().evaluatePolicy(
-                      .deviceOwnerAuthentication, localizedReason: s.t("Unlock Inner"))
+                      .deviceOwnerAuthentication, localizedReason: s.t("Unlock theinner"))
                     {
                       a.lock = value
                       s.save()
@@ -108,34 +130,28 @@ struct Preferences: View {
               }))
         }
         Section {
+          NavigationLink { BackupScreen() } label: {
+            Label(s.t("Backup and restore"), systemImage: "externaldrive")
+          }.accessibilityIdentifier("backupSettings")
           Button(s.t("Export all · JSON")) { export(false) }
           Button(s.t("Export journal · Markdown")) { export(true) }
           Button(s.t("Explore demo")) { s.switchMode(true) }
           Remove(s.t("Delete all personal data")) { erase() }
         }
       }
-      Section("Inner · 1.0") {
+      Section("theinner · " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")) {
+        NavigationLink(s.t("Privacy policy")) {
+          ScrollView { Text(s.t("Store privacy details")).padding().textSelection(.enabled) }
+            .navigationTitle(s.t("Privacy policy"))
+        }.accessibilityIdentifier("privacyPolicy")
+        Text("tigran.alvandian@gmail.com").textSelection(.enabled)
         Text(s.t(privacy))
-        Text(s.t("Understand yourself better every week."))
-        NavigationLink("TinyASR · GPL-3.0-or-later") {
-          ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-              Link("TinyASR · dkaraush", destination: URL(string: "https://github.com/dkaraush/tinyasr")!)
-              Link("YODAS v3 · ESPnet · CC BY 3.0", destination: URL(string: "https://huggingface.co/datasets/espnet/yodas3")!)
-              ForEach(["SileroLicense", "TinyASRLicense"], id: \.self) { name in
-                if let url = Bundle.main.url(forResource: name, withExtension: "txt"),
-                   let license = try? String(contentsOf: url, encoding: .utf8) {
-                  Text(verbatim: license).font(.footnote)
-                }
-              }
-            }.padding()
-          }
-        }
+        Text(s.t("Stop collecting advice. Start testing it."))
       }
     }.navigationTitle(s.t("Settings"))
       .fileExporter(
         isPresented: $exporting, document: document, contentType: markdown ? .plainText : .json,
-        defaultFilename: markdown ? "Journal.md" : "Inner.json"
+        defaultFilename: markdown ? "Journal.md" : "theinner.json"
       ) { result in
         if case .failure = result { error = true }
         document = nil

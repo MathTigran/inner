@@ -9,6 +9,8 @@ import SwiftUI
   var work: String = ""
   var relaxation: String = ""
   var favorites: String = ""
+  var pinnedGoalID: UUID?
+  var pinnedGoalTitle: String?
   var goals = [String]()
   var challenges = [String]()
   var interests = [String]()
@@ -22,6 +24,7 @@ import SwiftUI
   var archive: [String: Any] {
     [
       "id": id.uuidString, "created": created.ISO8601Format(), "name": name, "goals": goals,
+      "pinnedGoalID": pinnedGoalID?.uuidString ?? "", "pinnedGoalTitle": pinnedGoalTitle ?? "",
       "challenges": challenges, "interests": interests, "wake": wake, "bed": bed, "start": start,
       "end": end, "schedule": schedule, "ready": ready,
       "hobbies": hobbies, "work": work, "relaxation": relaxation, "favorites": favorites,
@@ -39,12 +42,16 @@ import SwiftUI
   var retain = false
   var remind = false
   var dismissed = ""
+  var suggestPast: Bool?
+  var hideFeed: Bool?
+  var useModel: Bool?
+  var wordWeekViewed: Date?
   init() {}
   var archive: [String: Any] {
     [
       "id": id.uuidString, "created": created.ISO8601Format(), "lang": lang, "theme": theme,
       "lock": lock, "cloud": cloud, "endpoint": endpoint, "retain": retain, "remind": remind,
-      "dismissed": dismissed,
+      "dismissed": dismissed, "hideFeed": hideFeed == true, "useModel": useModel == true,
     ]
   }
 }
@@ -55,22 +62,45 @@ import SwiftUI
   var values = [3, 3, 3, 3]
   var sleep = 7.0
   var contextNote: String?
+  var walked: Bool?
   init() {}
   var archive: [String: Any] {
     [
       "id": id.uuidString, "created": created.ISO8601Format(), "day": day, "values": values,
       "sleep": sleep, "contextNote": contextNote ?? "",
+      "walked": (walked as Any?) ?? NSNull(),
     ]
   }
 }
 @Model final class JournalEntry {
   var id = UUID()
   var created = Date()
+  var followUpTo: UUID?
+  // Additive optional fields leave ordinary entries and existing follow-ups intact.
+  var situation: Bool?
+  var hasPhoto: Bool?
+  var actionText: String?
+  var expectation: String?
+  var originLabel: String?
+  var revisit: Date?
+  var notifyOnReturn: Bool?
+  var completedOn: Date?
+  var pausedOn: Date?
+  var comparison: String?
+  var effect: String?
+  var excludeStats: Bool?
   var bodyText = ""
   var prompt = ""
   var tags = [String]()
   var mood = 0
   var favorite = false
+  var goalID: UUID?
+  var goalTitle: String?
+  var goalKind: String?
+  var pastID: UUID?
+  var rejectedPast: [UUID]?
+  var hidePast: Bool?
+  var broughtJoy: Bool?
   var draft = true
   @Relationship(deleteRule: .cascade) var audio: JournalAudio?
   @Relationship(deleteRule: .cascade) var reflection: AIReflection?
@@ -78,7 +108,11 @@ import SwiftUI
   var archive: [String: Any] {
     [
       "id": id.uuidString, "created": created.ISO8601Format(), "bodyText": bodyText,
-      "prompt": prompt, "tags": tags, "mood": mood, "favorite": favorite, "draft": draft,
+      "pastID": pastID?.uuidString ?? "", "rejectedPast": (rejectedPast ?? []).map(\.uuidString), "hidePast": hidePast == true,
+      "situation": situation == true, "hasPhoto": hasPhoto == true,
+      "decision": metadata, "followUpTo": (followUpTo?.uuidString as Any?) ?? NSNull(),
+      "goalID": goalID?.uuidString ?? "", "goalTitle": goalTitle ?? "", "goalKind": goalKind ?? "",
+      "prompt": prompt, "tags": tags, "mood": mood, "favorite": favorite, "draft": draft, "broughtJoy": broughtJoy == true,
       "audio": audio?.archive ?? [:], "reflection": reflection?.archive ?? [:],
     ]
   }

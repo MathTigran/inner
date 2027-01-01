@@ -13,7 +13,7 @@ extension Store {
     p.goal = goal
     let last = db.all(WeekendPlan.self).max { $0.created < $1.created }
     let tired = db.all(JournalEntry.self).contains {
-      !$0.draft && $0.created > Date().adding(days: -5)
+      !$0.isPrivateOnly && !$0.draft && $0.created > Date().adding(days: -5)
         && ($0.bodyText.localizedCaseInsensitiveContains("tired") || $0.bodyText.contains("устал"))
     }
     let first = feelings.firstIndex(of: goal) ?? 0

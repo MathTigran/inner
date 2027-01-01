@@ -6,6 +6,8 @@ extension Store {
     let p = profile
     p.ready = true
     p.name = "Tigran"
+    p.pinnedGoalTitle = t("Switch off after work")
+    p.pinnedGoalID = UUID()
     p.work = t("Software development")
     p.hobbies = t("Photography, cycling")
     p.relaxation = t("A walk, reading")
@@ -30,6 +32,7 @@ extension Store {
       let c = DailyCheckIn()
       c.created = d
       c.day = d.key
+      c.walked = [1, 3, 5, 6].contains(index)
       c.values = [
         [4, 3, 2, 4, 3, 5, 4][index], min(5, [3, 2, 1, 3, 2, 4, 4][index] + i / 10),
         [2, 4, 5, 2, 3, 1, 2][index], 2 + i % 4,
@@ -40,7 +43,9 @@ extension Store {
       j.created = min(Date(), d.addingTimeInterval(68400))
       j.bodyText = t(notes[index])
       j.tags = [t(index < 5 ? "Work" : "Recovery")]
+      if index == 1 || index == 2 { j.attach(index == 1 ? .step : .obstacle, to: p.pin) }
       j.mood = c.values[0]
+      if [1, 5, 6].contains(index) { j.broughtJoy = true }
       j.favorite = i % 6 == 0
       j.draft = false
       db.insert(j)
@@ -69,6 +74,23 @@ extension Store {
         l.done = true
         x.logs.append(l)
       }
+    }
+    let idea = JournalEntry()
+    idea.draft = false
+    idea.created = Date().midnight.adding(days: -6)
+    idea.actionText = t("Walk for ten minutes after work")
+    idea.bodyText = idea.actionText ?? ""
+    idea.expectation = t("It might be easier to leave work behind.")
+    idea.revisit = Date().midnight
+    db.insert(idea)
+    for (i, outcome) in [Benefit.helped, .unsure, .unhelpful, .helped].enumerated() {
+      let attempt = JournalEntry()
+      attempt.draft = false
+      attempt.created = Date().adding(days: i - 5)
+      attempt.followUpTo = idea.id
+      attempt.effect = outcome.rawValue
+      attempt.bodyText = t(["I felt ready to read.", "I was still thinking about the call.", "The street was too noisy.", "I enjoyed the quiet path home."][i])
+      db.insert(attempt)
     }
     for offset in [7, 0] { makeWeek(end: Date().adding(days: -offset)) }
     for card in cards.prefix(2) {

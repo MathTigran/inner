@@ -25,8 +25,7 @@ struct TranscriptPanel: View {
           Label(store.t("Transcribe"), systemImage: "text.quote")
         }.primaryAction().accessibilityIdentifier("transcribe")
       }
-      Text(store.t("TinyASR · On this device"))
-        .font(.footnote).foregroundStyle(.secondary)
+      Text(store.t("Offline speech availability")).font(.footnote).foregroundStyle(.secondary)
       if !message.isEmpty { Text(store.t(message)).font(.subheadline) }
     }
   }

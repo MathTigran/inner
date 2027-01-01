@@ -28,6 +28,10 @@ async def lifespan(app):
             need TEXT NOT NULL,
             price TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS interest (
+            email TEXT PRIMARY KEY COLLATE NOCASE,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
         db.execute("CREATE INDEX IF NOT EXISTS feedback_time ON feedback(created_at)")
     yield
 
@@ -47,4 +51,21 @@ def submit(feedback: Feedback):
             if count >= 60:
                 raise HTTPException(429, "Please try again in a minute.", headers={"Retry-After": "60"})
             db.execute("INSERT INTO feedback (need, price) VALUES (?, ?)", (feedback.need, feedback.price))
+    return {"ok": True}
+
+class PilotInterest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    website: str = Field(default="", max_length=2048)
+
+
+@app.post("/api/feedback/pilot", status_code=201)
+def register(interest: PilotInterest):
+    if not interest.website:
+        with closing(connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            count = db.execute("SELECT COUNT(*) FROM interest WHERE created_at > datetime('now','-1 minute')").fetchone()[0]
+            if count >= 60:
+                raise HTTPException(429, "Please try again in a minute.")
+            db.execute("INSERT OR IGNORE INTO interest(email) VALUES (?)", (interest.email,))
     return {"ok": True}

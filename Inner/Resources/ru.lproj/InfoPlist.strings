@@ -1,2 +1,5 @@
 "NSMicrophoneUsageDescription" = "Запись голосовых заметок в дневнике.";
 "NSFaceIDUsageDescription" = "Разблокировка личного дневника.";
+
+"NSSpeechRecognitionUsageDescription" = "Расшифровка ваших голосовых записей по запросу только на этом iPhone.";
+"NSHealthShareUsageDescription" = "Чтение сна только по вашему запросу для заполнения ежедневной отметки самочувствия.";

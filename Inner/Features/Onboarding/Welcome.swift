@@ -44,8 +44,12 @@ struct ProfileFields: View {
       personalField("Hobbies", "Photography, cycling", $p.hobbies)
       personalField("How I unwind", "A walk, reading", $p.relaxation)
       personalField("Favorite things", "Jazz, fresh coffee", $p.favorites)
-      Text(s.t("Separate ideas with commas. Your hobbies, ways to relax and favorites can appear in weekend plans."))
-        .font(.footnote).foregroundStyle(.secondary)
+      Text(
+        s.t(
+          "Separate ideas with commas. Your hobbies, ways to relax and favorites can appear in weekend plans."
+        )
+      )
+      .font(.footnote).foregroundStyle(.secondary)
     }
     Toggle(s.t("Set typical hours"), isOn: $p.schedule)
     if p.schedule {
@@ -55,7 +59,8 @@ struct ProfileFields: View {
       clock("Finish work", $p.end)
     }
   }
-  private func personalField(_ title: String, _ hint: String, _ value: Binding<String>) -> some View {
+  private func personalField(_ title: String, _ hint: String, _ value: Binding<String>) -> some View
+  {
     VStack(alignment: .leading, spacing: 5) {
       Text(s.t(title)).font(.subheadline.bold())
       TextField(s.t(hint), text: value, axis: .vertical)
@@ -85,52 +90,107 @@ struct Choices: View {
 struct Welcome: View {
   @Environment(Store.self) var s
   @State private var step = 0
+  @State private var showSettings = false
+  @State private var hasEntries = false
+  @State private var currentDay = Date()
+
+  private func refreshJournal() {
+    var request = FetchDescriptor<JournalEntry>()
+    request.fetchLimit = 1
+    do { hasEntries = try !s.db.fetch(request).isEmpty }
+    catch { hasEntries = true }
+  }
+
+  private var landing: some View {
+    ScrollView {
+      VStack(spacing: 10) {
+        HStack {
+          Text("theinner").font(.title3.weight(.semibold))
+          Spacer()
+          Button {
+            showSettings = true
+          } label: {
+            Image(systemName: "gearshape").font(.title3).frame(width: 44, height: 44)
+          }.accessibilityLabel(s.t("Settings"))
+        }
+        if !hasEntries && s.profile.pin == nil {
+          Bloom().frame(width: 84, height: 84).padding(.vertical, 8)
+        }
+        Text(s.t("What’s on your mind?"))
+          .font(.largeTitle.bold()).multilineTextAlignment(.center)
+        if !hasEntries { Text(s.t("Speak or write. Keep it private, or pick a time to see what changed."))
+          .multilineTextAlignment(.center).foregroundStyle(.secondary) }
+        GoalPin()
+        PrivateVentButton(prominent: true, onClose: refreshJournal)
+        RecentEntry(saved: s.lastJournalSave)
+        WordWeekLink(home: true)
+        DayLink(day: currentDay, allowYesterday: true)
+        ReturnList()
+        SituationButton()
+        BeginDecision(prominent: false)
+        FirstCheck()
+        LookBack()
+        Button(s.t("Personalize my journal")) { step = 1 }
+          .frame(minHeight: 44).accessibilityIdentifier("next")
+        Button(s.t("Explore demo")) { s.switchMode(true) }
+          .font(.subheadline).foregroundStyle(Color.pine).frame(minHeight: 44)
+      }.padding(.horizontal, 26).padding(.bottom)
+    }
+    .background(Color.paper)
+    .onAppear { currentDay = Date(); refreshJournal() }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in currentDay = Date() }
+    .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in refreshJournal() }
+    .sheet(isPresented: $showSettings, onDismiss: refreshJournal) {
+      NavigationStack {
+        Preferences().toolbar {
+          ToolbarItem(placement: .cancellationAction) {
+            Button(s.t("Close")) { showSettings = false }
+          }
+        }
+      }
+    }
+  }
+
   let titles = [
     "Get to know yourself.", "About you", "Your goals", "Current challenges", "Your interests",
     "Private by design",
   ]
   var body: some View {
     @Bindable var p = s.profile
-    VStack {
-      if step > 0 {
+    if step == 0 {
+      landing
+    } else {
+      VStack {
         HStack {
           Button(s.t("Back")) { step -= 1 }
           ProgressView(value: Double(step), total: 5)
         }.padding()
-      }
-      ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
-          if step == 0 { Bloom().frame(maxWidth: 300).frame(maxWidth: .infinity) }
-          Text(s.t(titles[step])).font(.largeTitle.bold()).foregroundStyle(Color.ink)
-          switch step {
-          case 0:
-            Text(
-              s.t(
-                "A private space to reflect, understand your patterns, and build a life that works for you."
-              )
-            ).font(.title3).foregroundStyle(.secondary)
-          case 1: VStack(spacing: 18) { ProfileFields() }.tile()
-          case 2: Choices(items: goals, selection: $p.goals)
-          case 3: Choices(items: challenges, selection: $p.challenges)
-          case 4: Choices(items: interests, selection: $p.interests)
-          default:
-            Image(systemName: "lock.shield").font(.largeTitle).foregroundStyle(Color.pine)
-            Text(s.t(privacy)).lineSpacing(6)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
+            Text(s.t(titles[step])).font(.largeTitle.bold()).foregroundStyle(Color.ink)
+            switch step {
+            case 1: VStack(spacing: 18) { ProfileFields() }.tile()
+            case 2: Choices(items: goals, selection: $p.goals)
+            case 3: Choices(items: challenges, selection: $p.challenges)
+            case 4: Choices(items: interests, selection: $p.interests)
+            default:
+              Image(systemName: "lock.shield").font(.largeTitle).foregroundStyle(Color.pine)
+              Text(s.t(privacy)).lineSpacing(6)
+            }
+          }.padding(26)
+        }.id(step)
+        Button {
+          if step == 5 {
+            p.ready = true
+            s.save()
+          } else {
+            step += 1
           }
-        }.padding(26)
-      }.id(step)
-      Button {
-        if step == 5 {
-          p.ready = true
-          s.save()
-        } else {
-          step += 1
-        }
-      } label: {
-        Text(s.t(step == 0 ? "Get started" : step == 5 ? "Open Inner" : "Continue")).frame(
-          maxWidth: .infinity)
-      }.primaryAction().accessibilityIdentifier("next")
-      if step == 0 { Button(s.t("Explore demo")) { s.switchMode(true) }.padding(8) }
-    }.padding(.horizontal).padding(.bottom).background(Color.paper)
+        } label: {
+          Text(s.t(step == 5 ? "Open theinner" : "Continue")).frame(
+            maxWidth: .infinity)
+        }.primaryAction().accessibilityIdentifier("next")
+      }.padding(.horizontal).padding(.bottom).background(Color.paper)
+    }
   }
 }

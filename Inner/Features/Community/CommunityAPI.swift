@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import Network
 
 // Existing community servers accept only "discussion". A visible heading
 // keeps the author's request readable on older clients as well.
@@ -42,6 +43,9 @@ struct CommunityPost: Decodable, Identifiable {
   let text: String
   let intent: String
   let owned: Bool
+  let pending: Bool
+  let replyTo: String?
+  let replyCount: Int
 }
 
 private final class CommunityRedirectPolicy: NSObject, URLSessionTaskDelegate {
@@ -52,10 +56,53 @@ private final class CommunityRedirectPolicy: NSObject, URLSessionTaskDelegate {
   }
 }
 
+enum FeedSubmissionError: String, Error {
+  case contact, conduct, spam, format, check_unavailable
+  case limited
+
+  var message: String {
+    switch self {
+    case .contact: return "Remove links, contact details or long numbers before posting."
+    case .conduct: return "Please rephrase without threats or insults."
+    case .spam: return "Remove requests for money, codes or promotional offers."
+    case .format: return "Use visible text without hidden characters."
+    case .check_unavailable: return "We couldn’t check your comment. It was not posted. Try again."
+    case .limited: return "Too many requests. Wait a minute before trying again."
+    }
+  }
+}
+
 struct CommunityAPI {
   let base: URL
+  static var endpoint: URL {
+    #if targetEnvironment(simulator)
+    if ProcessInfo.processInfo.arguments.contains("-local-feed") {
+      return URL(string: "http://127.0.0.1:18742")!
+    }
+    #endif
+    return URL(string: "https://theinner.online/api/community")!
+  }
+  func block(_ id: String) async throws {
+    var request = URLRequest(url: items(nil).appending(component: id).appending(path: "block"))
+    request.httpMethod = "POST"
+    _ = try await send(request)
+  }
+  func erasePosts() async throws {
+    var request = URLRequest(url: base.appending(path: "me"))
+    request.httpMethod = "DELETE"
+    _ = try await send(request)
+  }
+  func verifyService() async throws {
+    struct Health: Decodable { let service: String; let review: String }
+    let (data,response) = try await Self.session.data(from: base.appending(path:"health"))
+    guard (response as? HTTPURLResponse)?.statusCode == 200,
+          let info = try? JSONDecoder().decode(Health.self, from: data),
+          info.service == "community", info.review == "required" else { throw URLError(.badServerResponse) }
+  }
+
   private static let session: URLSession = {
     let configuration = URLSessionConfiguration.ephemeral
+    configuration.httpAdditionalHeaders = ["User-Agent": "TheInner/Feed"]
     configuration.httpCookieStorage = nil
     configuration.urlCredentialStorage = nil
     configuration.urlCache = nil
@@ -108,31 +155,79 @@ struct CommunityAPI {
   }
 
   private func send(_ request: URLRequest) async throws -> Data {
+    try await exchange(request).0
+  }
+
+  private func exchange(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
     var request = request
     request.setValue(try ownerKey(), forHTTPHeaderField: "X-Owner-Key")
     let (data, response) = try await Self.session.data(for: request)
-    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+    guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+    if http.statusCode == 429 { throw FeedSubmissionError.limited }
+    if http.statusCode == 422 || http.statusCode == 503 {
+      struct Rejection: Decodable { let detail: String }
+      if let error = try? JSONDecoder().decode(Rejection.self, from: data),
+         let reason = FeedSubmissionError(rawValue: error.detail) { throw reason }
+    }
+    if http.statusCode == 404 { throw URLError(.resourceUnavailable) }
+    guard (200..<300).contains(http.statusCode)
+      || (http.statusCode == 304 && request.value(forHTTPHeaderField: "If-None-Match") != nil) else {
       throw URLError(.badServerResponse)
     }
-    return data
+    return (data, http)
   }
 
-  func list(parent: String?) async throws -> [CommunityPost] {
-    let data = try await send(URLRequest(url: items(parent)))
-    return try JSONDecoder().decode([CommunityPost].self, from: data)
+  struct PageUpdate {
+    let posts: [CommunityPost]
+    let tag: String?
   }
 
-  func publish(text: String, intent: String, parent: String?) async throws {
+  func list(parent: String?, tag: String?) async throws -> PageUpdate? {
+    var request = URLRequest(url: items(parent))
+    request.setValue(tag, forHTTPHeaderField: "If-None-Match")
+    let (data, response) = try await exchange(request)
+    guard response.statusCode != 304 else { return nil }
+    return PageUpdate(posts: try JSONDecoder().decode([CommunityPost].self, from: data),
+                      tag: response.value(forHTTPHeaderField: "ETag"))
+  }
+
+  static func connectivity() -> AsyncStream<Bool> {
+    AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+      let monitor = NWPathMonitor()
+      continuation.onTermination = { _ in monitor.cancel() }
+      monitor.pathUpdateHandler = { path in continuation.yield(path.status == .satisfied) }
+      monitor.start(queue: DispatchQueue(label: "theinner.feed.connectivity", qos: .utility))
+    }
+  }
+
+  func publish(text: String, intent: String, parent: String?, replyTo: String? = nil) async throws {
     var request = URLRequest(url: items(parent))
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.httpBody = try JSONEncoder().encode(["text": text, "intent": intent])
+    var body = ["text": text, "intent": intent]
+    body["replyTo"] = replyTo
+    request.httpBody = try JSONEncoder().encode(body)
     _ = try await send(request)
   }
 
-  func report(id: String) async throws {
-    var request = URLRequest(url: items(nil).appending(component: id).appending(path: "report"))
-    request.httpMethod = "POST"
+  struct Report: Identifiable {
+    let id = UUID()
+    let messageID: String
+    let isComment: Bool
+  }
+
+  func submit(_ report: Report) async throws {
+    try await updateReport(report, method: "POST")
+  }
+
+  func withdraw(_ report: Report) async throws {
+    try await updateReport(report, method: "DELETE")
+  }
+
+  private func updateReport(_ report: Report, method: String) async throws {
+    var request = URLRequest(url: items(nil).appending(component: report.messageID).appending(path: "report"))
+    request.httpMethod = method
+    request.setValue(report.id.uuidString, forHTTPHeaderField: "X-Report-Receipt")
     _ = try await send(request)
   }
 }

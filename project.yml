@@ -8,19 +8,27 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
-    PRODUCT_BUNDLE_IDENTIFIER: org.innerjournal.$(TARGET_NAME)
+    PRODUCT_BUNDLE_IDENTIFIER: org.innerjournal.pilot2.$(TARGET_NAME)
 targets:
   Inner:
     type: application
     platform: iOS
-    sources: [Inner]
-    dependencies:
-      - framework: Vendor/TinyASR.xcframework
-        embed: false
+    sources:
+      - path: Inner
+        excludes: [Resources/ASR]
     settings:
       base:
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Transcribe journal recordings locally on this iPhone when you request it.
+        CODE_SIGN_ENTITLEMENTS: Health.entitlements
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Read your sleep duration only when you choose to import it into a daily check-in.
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "16"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Record voice journal entries.
+        INFOPLIST_KEY_CFBundleDisplayName: theinner
         INFOPLIST_KEY_NSFaceIDUsageDescription: Unlock your private journal.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

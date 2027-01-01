@@ -4,147 +4,169 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f2">
-  <title>The Inner — Private Journal &amp; Mood Tracker for iPhone</title>
-  <meta name="description" content="Keep a private journal on your iPhone. Track mood, sleep and energy, record voice notes and review your week. Works offline without an account.">
+  <script src="/language.js"></script>
+  <title>The Inner — Private Voice Journal &amp; Personal Experiments for iPhone</title>
+  <meta name="description" content="Record a thought, see how it turned out and find your own words when something similar happens again. A private iPhone journal.">
   <link rel="canonical" href="https://theinner.online/">
+  <link rel="alternate" hreflang="en" href="https://theinner.online/">
+  <link rel="alternate" hreflang="ru" href="https://theinner.online/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://theinner.online/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="The Inner">
+  <meta property="og:site_name" content="theinner">
   <meta property="og:url" content="https://theinner.online/">
-  <meta property="og:title" content="The Inner — Private Journal &amp; Mood Tracker for iPhone">
-  <meta property="og:description" content="Record voice notes, track your mood and reflect on your week. Your journal stays on your iPhone by default.">
+  <meta property="og:title" content="The Inner — Private Voice Journal &amp; Personal Experiments for iPhone">
+  <meta property="og:description" content="You’ve been here before. Remember what helped.">
   <meta property="og:image" content="https://theinner.online/assets/inner-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Inner for iPhone showing a daily mood check-in and voice journal">
+  <meta property="og:image:alt" content="theinner for iPhone showing a daily mood check-in and voice journal">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "MobileApplication",
-    "name": "Inner",
+    "name": "The Inner",
+    "alternateName": "theinner",
     "url": "https://theinner.online/",
-    "description": "A private iPhone journal with voice notes, mood tracking, guided prompts and weekly reflections.",
+    "description": "Record a thought, see how it turned out and find your own words when something similar happens again. A private iPhone journal.",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "iOS 17 or later",
     "inLanguage": ["en", "ru"],
     "image": "https://theinner.online/assets/icon.png",
-    "screenshot": "https://theinner.online/assets/Today.webp",
+    "screenshot": "https://theinner.online/assets/Capture.webp",
     "sameAs": "https://github.com/MathTigran/inner"
   }
   </script>
-  <link rel="icon" href="assets/icon.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="page.js?lang=en" defer></script>
+  <link rel="icon" href="/assets/icon.png">
+  <link rel="stylesheet" href="/style.css?v=7">
+  <script src="/page.js?v=8" defer></script>
 </head>
 <body id="top">
   <header class="wrap">
-    <a class="brand" href="#top"><img src="assets/icon.png" width="40" height="40" alt="">The Inner</a>
+    <a class="brand" href="#top"><img src="/assets/icon.png" width="40" height="40" alt="">theinner</a>
     <nav aria-label="Main navigation">
-      <a href="#tour">Features</a>
-      <a href="#ideas">Daily tips</a>
-      <a href="#privacy">Privacy</a>
+      <a href="#question">How it works</a><a href="#tour">Features</a><a href="#privacy">Privacy</a><a href="#plus">Plus</a>
     </nav>
-    <a class="outline" href="#feedback">Share feedback <span aria-hidden="true">↗</span></a>
+    <div class="tools">
+      <div class="languages" role="group" aria-label="Language">
+        <a lang="en" hreflang="en" href="/?lang=en" aria-label="English" aria-current="page">EN</a>
+        <a lang="ru" hreflang="ru" href="/ru/?lang=ru" aria-label="Русский">RU</a>
+      </div>
+      <a class="outline" href="#start">Early access <span aria-hidden="true">↗</span></a>
+      <button id="menu-button" aria-expanded="false" aria-controls="sections" aria-label="All sections"><span></span><span></span><span></span></button>
+    </div>
+    <nav id="sections" aria-label="All sections" hidden><a href="#question">How it works</a><a href="#tour">Features</a><a href="#ideas">Examples</a><a href="#founder">Our story</a><a href="#privacy">Privacy</a><a href="#plus">The Inner Plus</a><a href="#start">Early access</a><a href="#feedback">Feedback</a><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a></nav>
   </header>
   <main>
     <section class="hero wrap">
       <div class="intro">
-        <p class="eyebrow">Inner · Private journal &amp; mood tracker for iPhone</p>
-        <h1>How was<br><em>your day?</em></h1>
-        <p class="lead">Write a few lines or record a voice note. Inner helps you notice what gives you energy and choose one small change to try next week.</p>
-        <a class="primary" href="#question">Try a reflection prompt <span aria-hidden="true">↓</span></a>
-        <p class="caption">iOS 17+ &nbsp; · &nbsp; No account needed &nbsp; · &nbsp; Works offline</p>
+        <p class="eyebrow">A private voice journal for iPhone</p>
+        <h1>You’ve been here before. <em>Remember what helped.</em></h1>
+        <p class="lead">Still thinking about work on your way home? Make a quick note. Next time, open a similar entry and see what actually helped you switch off.</p>
+        <div class="actions"><a class="primary" href="#start">Request an invite <span aria-hidden="true">↗</span></a>
+        <a href="#question">Try an example ↓</a></div>
+        <p class="caption">Free pilot · No account or card · iOS 17+ · EN / RU</p>
       </div>
       <div class="scene">
         <div class="petals" aria-hidden="true"></div>
-        <img class="phone" src="assets/Today.webp" alt="Today screen with a voice recording button and ratings for mood, energy, stress and focus" width="660" height="1428">
+        <img class="phone" src="/assets/Outcome.webp" alt="The Inner on iPhone showing a walk before dinner, the expectation and the actual outcome" width="660" height="1428" fetchpriority="high">
+        <div class="float-note" aria-hidden="true"><div class="tick">✓</div><div><small>FROM YOUR JOURNAL</small><strong>A walk before dinner</strong></div></div>
       </div>
     </section>
     <section id="question">
       <div class="wrap">
-        <p class="eyebrow">Try a check-in</p>
-        <h2>How are you feeling?</h2>
-        <div class="choices" role="group" aria-label="Choose how you feel">
-          <button aria-pressed="true">Low on energy</button><button aria-pressed="false">Still thinking about work</button><button aria-pressed="false">Having a good day</button>
+        <p class="eyebrow">Try it here · A fictional week</p>
+        <h2>Three walks after work.</h2>
+        <p class="example-lead">Monday’s walk helped you unwind. Wednesday’s didn’t. <br>It’s Friday and you’ve just come home. How did it go?</p>
+        <div class="choices" role="group" aria-label="Choose Friday’s result">
+          <button aria-pressed="true">It helped</button><button aria-pressed="false">It didn’t help</button><button aria-pressed="false">Too soon to tell</button>
         </div>
-        <blockquote aria-live="polite">What would make the rest of today a little easier?</blockquote>
-        <p class="caption">Take a moment to think it over or jot it down. This page doesn’t save your choice.</p>
-        <a class="tour-link" href="#tour">Explore the journal ↓</a>
+        <div class="week" aria-hidden="true"><span>MON <b>✓</b></span><span>WED <b>−</b></span><span>FRI <b id="last-result">✓</b></span></div>
+        <blockquote aria-live="polite">The walk helped in 2 of 3 rated attempts. What was different on those two days?</blockquote>
+        <p class="caption">Only clear ratings count. This example stays in your browser.</p>
+        <a class="tour-link" href="#tour">See how it works on iPhone ↓</a>
       </div>
     </section>
     <section class="wrap tour" id="tour">
       <div>
-        <p class="eyebrow">Inside Inner</p>
-        <h2>From daily check-ins<br>to weekly reflections</h2>
+        <p class="eyebrow">Inside The Inner</p>
+        <h2>One thought today.<br><em>A clearer picture later.</em></h2>
         <div class="steps">
-          <details open name="tour"><summary>Capture the details</summary><p>How did you sleep? Where did your energy go? Add a few words to your check-in while the day is fresh. Find it again by date, topic or keyword.</p></details>
-          <details name="tour"><summary>Come back to what matters</summary><p>If yesterday was hard, Inner might ask whether things feel any easier today. Pick another question or write freely. You decide which observations belong in My User Manual.</p></details>
-          <details name="tour"><summary>See the whole week</summary><p>Look back at your entries alongside your sleep and energy levels. Try one small experiment, like a short walk after work. A week later, decide whether to keep it.</p></details>
+          <details open name="tour"><summary>Start with a voice note</summary><p>Speak or type without an account. When on-device speech recognition is available for your language, review the transcript before saving. Otherwise keep the recording or type a note.</p></details>
+          <details name="tour"><summary>Notice a word that keeps coming up</summary><p>After seven days with written or transcribed entries, tap a repeated word to read it in context. The days can be weeks apart. After 14 writing days, compare two sets of seven. You decide what the word means.</p></details>
+          <details name="tour"><summary>Compare expectations with reality</summary><p>Save a tip from a friend, a book or ChatGPT. Write what you hope will change and pick a day to come back. A gentle reminder is optional.</p></details>
+          <details name="tour"><summary>Find a similar moment</summary><p>Open a note and choose “What happened last time?” Check the suggested entry and its outcome. If it’s a different situation, dismiss it or pick another entry yourself.</p></details>
+          <details name="tour"><summary>Listen to your week as a story</summary><p>Choose entries for a personal podcast. An on-device narrator introduces your week in the third person, quoting your words. Read the script before pressing play.</p></details>
+          <details name="tour"><summary>Build your personal manual</summary><p>Keep a lesson in your own words. Open it months later and see the entries that made you believe it. You can change your mind at any time.</p></details>
+          <details name="tour"><summary>Read other people’s stories</summary><p>Sometimes it helps to know someone else feels the same. We’re testing a separate online feed with moderated posts and public comments. Readers see no profile. Your journal is never posted automatically.</p></details>
         </div>
-        <a class="tour-link" href="#feedback">What would you use? ↓</a>
+        <p class="caption">Pilot screenshots with fictional entries.</p>
       </div>
-      <div class="preview"><img class="phone" id="screen" src="assets/Journal.webp" width="660" height="1428" loading="lazy" alt="Journal timeline with sample entries"></div>
+      <div class="preview"><img class="phone" id="screen" src="/assets/Capture.webp" width="660" height="1428" loading="lazy" alt="Capture an idea or a private note"></div>
     </section>
-    <section class="wrap ideas" id="ideas" aria-labelledby="ideas-title">
-      <p class="eyebrow">Daily tips</p>
-      <h2 id="ideas-title">Small experiments for your day</h2>
+    <section class="wrap ideas" id="ideas">
+      <p class="eyebrow">When to use it</p>
+      <h2>What would you like to find out?</h2>
       <div class="practices">
-        <article>
-          <p class="topic">Attention</p>
-          <h3>Give one task ten minutes</h3>
-          <p>Switching between tasks takes time, even when you know what’s coming next.</p>
-          <p>Pick one small task. Silence notifications and close unrelated tabs for ten minutes.</p>
-          <p class="prompt">What made it easier to stay with the task?</p>
-          <a href="https://www.apa.org/topics/research/multitasking">APA · Task switching ↗</a>
-        </article>
-        <article>
-          <p class="topic">Dopamine &amp; motivation</p>
-          <h3>Notice the cue</h3>
-          <p>Dopamine helps the brain learn which cues predict a reward. Think of a buzz that might mean a message from a friend.</p>
-          <p>Next time you reach for your phone, pause before unlocking it.</p>
-          <p class="prompt">What caught your attention, and what were you hoping to find?</p>
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6358212/">Berke · What does dopamine mean? ↗</a>
-        </article>
-        <article>
-          <p class="topic">Melatonin &amp; sleep</p>
-          <h3>Turn down the lights</h3>
-          <p>Melatonin is a hormone that usually rises in the evening. Bright light late at night can interfere with its release.</p>
-          <p>In the hour before bed, dim the lights and trade a bright screen for a quiet activity like reading a paper book.</p>
-          <p class="prompt">How sleepy did you feel at bedtime?</p>
-          <div class="sources">
-            <a href="https://www.nhlbi.nih.gov/health/sleep/sleep-wake-cycle">NIH · Melatonin ↗</a>
-            <a href="https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits">Sleep habits ↗</a>
-          </div>
-        </article>
+        <article><p class="topic">Work</p><h3>“I’m dreading tomorrow’s meeting.”</h3><p>Record the part you’re worried about. After the meeting, add what happened. Later, see how often the outcome felt better than expected.</p></article>
+        <article><p class="topic">Focus</p><h3>“When do I have energy to learn?”</h3><p>Try one lesson before work for a few mornings. Rate each attempt, then decide whether you want to keep going.</p></article>
+        <article><p class="topic">Recovery</p><h3>“Why am I still thinking about work?”</h3><p>Leave a voice note when you get home. At the end of the week, listen back and notice what you want to do differently.</p></article>
       </div>
     </section>
-    <section class="founder wrap" aria-labelledby="founder-title">
-      <h2 class="eyebrow" id="founder-title">Why I built Inner</h2>
-      <blockquote>“My interest in mental health inspired me to build Inner. I wanted a place to reflect on my day and track how I feel over time. A mood score can tell me it was a hard day. A few words about what happened can help me understand why.”</blockquote>
-      <p>Tigran, creator of Inner</p>
+    <section id="founder" class="founder wrap" aria-labelledby="founder-title">
+      <h2 class="eyebrow" id="founder-title">Why I built theinner</h2>
+      <blockquote>“My interest in mental health inspired me to build theinner. I wanted a place to reflect on my day and track how I feel over time. A mood score can tell me it was a hard day. A few words about what happened can help me understand why.”</blockquote>
+      <p>Tigran, creator of theinner</p>
     </section>
     <section id="privacy" class="wrap">
       <p class="eyebrow">Privacy</p>
-      <h2>You choose what to share</h2>
+      <h2>Your journal stays on your iPhone.</h2>
       <div class="columns">
-        <p>Your entries and recordings stay on your iPhone by default. You can lock your journal with Face ID or your passcode, export it as Markdown or delete all your data.</p>
-        <p>Transcription, journal prompts and weekly reflections work offline on your iPhone. The optional Vent tab lets you publish a separate post and discuss it anonymously online.</p>
+        <p>Your notes and reviews work offline. On-device transcription depends on language support. You can hide the public feed and lock the journal with Face ID or a passcode. The free pilot includes the weekly review and text export in Markdown or JSON.</p>
+        <p>The optional discussion feed uses the internet. A moderator reviews posts. Comments appear immediately after an automatic check. The server sees a network address and a random installation key. Leave identifying details out of anything you share.</p>
       </div>
+      <p><strong>Moving to a new phone?</strong> Backups are manual. Save an encrypted .inner file to include audio and keep its key separately. Restore requires both, an empty journal and a blank profile. Text exports leave out audio.</p>
+    </section>
+    <section class="wrap" id="plus">
+      <div><p class="eyebrow">The Inner Plus · Concept</p>
+        <h2>Before your next conversation</h2>
+        <p>Your journal, comparisons and search are free during the pilot. We’re considering a paid feature that brings together the most useful parts of several past conversations before your next one.</p>
+        <p class="caption">Fictional example · A proposed feature, no subscription or charge.</p></div>
+      <article><p class="eyebrow">Tomorrow · Project review</p>
+        <h3>What worked last time?</h3>
+        <p><b>Nov 8</b> “I brought a rough draft. We agreed on the priorities in ten minutes.”</p>
+        <p><b>Nov 22</b> “Offering two dates made it easier to ask for more time.”</p>
+        <strong>For tomorrow</strong><p>Bring the draft and two possible dates.</p></article>
+      <form id="plus-poll" method="post" action="/api/feedback">
+        <fieldset><legend>Which option would you choose?</legend>
+        <div class="answers"><label><input required type="radio" name="choice" value="monthly"> $2.99 a month</label><label><input required type="radio" name="choice" value="once"> $0.99 for one brief</label><label><input required type="radio" name="choice" value="free"> Only if free</label><label><input required type="radio" name="choice" value="no"> I wouldn’t use it</label></div></fieldset>
+        <button type="submit" disabled>Send my answer</button>
+        <p role="status">Optional · Just your choice and the displayed price.</p>
+      </form>
+    </section>
+    <section id="start" class="wrap">
+      <p class="eyebrow">Free iPhone pilot · Early access</p>
+      <h2>Try The Inner on your iPhone.</h2>
+      <p>We’re preparing a small TestFlight beta. Leave your email to request an invitation when places open.</p>
+      <form id="interest" action="/api/feedback/pilot" method="post">
+        <div class="entry"><input name="email" type="email" maxlength="254" aria-label="Email for a pilot invitation" placeholder="you@example.com" autocomplete="email" required>
+        <input hidden name="website" tabindex="-1" autocomplete="off">
+        <button class="primary" type="submit" disabled>Request an invite ↗</button></div>
+        <small>We’ll only use your email for the beta invitation. No payment required.</small>
+        <div role="status" id="interest-status"></div>
+        <noscript>Enable JavaScript to request an invitation.</noscript>
+      </form>
     </section>
     <section id="feedback" class="wrap" aria-labelledby="feedback-title">
-      <div><p class="eyebrow">Help shape The Inner</p>
-        <h2 id="feedback-title">What would make you open it tomorrow?</h2>
-        <p>Your answer goes privately to the project team. Please leave out names and personal health details.</p>
+      <div><p class="eyebrow">Help shape theinner</p>
+        <h2 id="feedback-title">Have you tried keeping a journal before?</h2>
+        <p>Only the feedback you type here goes to the project team. Please leave out names, contact details, recordings and journal content.</p>
       </div>
       <form id="feedback-form" action="/api/feedback" method="post">
-        <label for="feedback-need">What would you want from a journal like this?</label>
+        <label for="feedback-need">What made you come back or stop the last time you tried?</label>
         <textarea id="feedback-need" name="need" maxlength="1200" rows="4" required></textarea>
-        <label for="feedback-price">What monthly price would feel fair? <span>(optional)</span></label>
-        <select id="feedback-price" name="price">
-          <option value="">Choose an amount in USD</option><option value="free">Free only</option>
-          <option value="1-3">$1–3</option><option value="4-7">$4–7</option>
-          <option value="8+">$8 or more</option><option value="unsure">I'm unsure</option>
-        </select>
         <label hidden>Website<input name="website" autocomplete="off" tabindex="-1"></label>
         <button class="primary" type="submit" disabled>Send feedback</button>
         <noscript>Enable JavaScript to send your feedback.</noscript>
@@ -152,12 +174,6 @@
         <a id="google-feedback" hidden>Open the survey in Google Forms ↗</a>
       </form>
     </section>
-    <section id="start" class="wrap">
-      <h2>How to install Inner on iPhone</h2>
-      <p>This early version requires a Mac with Xcode. Open Inner.xcodeproj, choose an iPhone or simulator and press ⌘R. Select Explore demo on the welcome screen to browse 21 days of sample entries.</p>
-      <a class="primary" href="https://github.com/MathTigran/inner/blob/main/DEVELOPMENT.md#run">View setup instructions <span aria-hidden="true">↗</span></a>
-    </section>
   </main>
-  <footer class="wrap"><a class="brand" href="#top">The Inner</a><a href="#feedback">Share feedback ↑</a></footer>
-</body>
-</html>
+  <footer class="wrap"><a class="brand" href="#top">theinner</a><a href="#start">Get early access ↑</a><p><a href="#feedback">Feedback</a> · <a href="/privacy/">Privacy policy</a> · <a href="/support/">Support</a></p></footer>
+</body></html>

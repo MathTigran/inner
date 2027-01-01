@@ -3,4 +3,11 @@
   <url>
     <loc>https://theinner.online/</loc>
   </url>
+  <url>
+    <loc>https://theinner.online/ru/</loc>
+  </url>
+  <url><loc>https://theinner.online/privacy/</loc></url>
+  <url><loc>https://theinner.online/support/</loc></url>
+  <url><loc>https://theinner.online/ru/privacy/</loc></url>
+  <url><loc>https://theinner.online/ru/support/</loc></url>
 </urlset>
